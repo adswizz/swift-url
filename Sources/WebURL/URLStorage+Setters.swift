@@ -132,7 +132,7 @@ extension URLStorage {
     ) { dest in
       var bytesWritten: Int
       if needsEncoding {
-        bytesWritten = dest.fastInitialize(from: newValue.lazy.percentEncoded(using: .userInfoSet))
+        bytesWritten = dest.fastInitialize(from: newValue.lazy.percentEncoded(using: URLEncodeSet.UserInfo()))
       } else {
         bytesWritten = dest.fastInitialize(from: newValue)
       }
@@ -192,7 +192,7 @@ extension URLStorage {
       if needsEncoding {
         bytesWritten +=
           UnsafeMutableBufferPointer(rebasing: dest.dropFirst())
-          .fastInitialize(from: newValue.lazy.percentEncoded(using: .userInfoSet))
+          .fastInitialize(from: newValue.lazy.percentEncoded(using: URLEncodeSet.UserInfo()))
       } else {
         bytesWritten +=
           UnsafeMutableBufferPointer(rebasing: dest.dropFirst())

@@ -1268,7 +1268,7 @@ internal func _filePathFromURL_posix(
   // Do not decode characters which are interpreted by the filesystem and would meaningfully alter the path.
   // For POSIX, that means 0x00 and 0x2F. Pct-encoded periods are already interpreted by the URL parser.
 
-  for i in url.utf8.path.lazy.percentDecoded().indices {
+  for i in url.utf8.path.lazy.percentDecoded(substitutions: NoSubstitutions()).indices {
     if i.isDecodedOrUnsubstituted {
       if i.byte == ASCII.null.codePoint {
         return .failure(.encodedNullBytes)
@@ -1328,7 +1328,7 @@ internal func _filePathFromURL_windows(
     // (e.g. "/C:/" is okay, "/C:" is not). Furthermore, we allow the drive letter to be percent-encoded.
 
     let drive = url.utf8.pathComponent(url.pathComponents.startIndex)
-    let decodedDrive = drive.lazy.percentDecoded()
+    let decodedDrive = drive.lazy.percentDecoded(substitutions: NoSubstitutions())
     guard PathComponentParser.isNormalizedWindowsDriveLetter(decodedDrive), drive.endIndex < urlPath.endIndex else {
       return .failure(.windowsPathIsNotFullyQualified)
     }
@@ -1344,7 +1344,7 @@ internal func _filePathFromURL_windows(
   var filePath = ContiguousArray<UInt8>()
   filePath.reserveCapacity(url.utf8.path.count)
 
-  for i in urlPath.lazy.percentDecoded().indices {
+  for i in urlPath.lazy.percentDecoded(substitutions: NoSubstitutions()).indices {
     if i.isDecodedOrUnsubstituted {
       if i.byte == ASCII.null.codePoint {
         return .failure(.encodedNullBytes)

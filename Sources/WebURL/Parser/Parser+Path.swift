@@ -731,7 +731,7 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
 
     
     internal mutating func prependEscapedPathComponent(_ pathComponent: UTF8Bytes.SubSequence) {
-      for byte in pathComponent.lazy.percentEncoded(using: .pathSet).reversed() {
+      for byte in pathComponent.lazy.percentEncoded(using: URLEncodeSet.Path()).reversed() {
         precondition(front > 1)
         front &-= 1
         (buffer.baseAddress.unsafelyUnwrapped + Int(bitPattern: front)).initialize(to: byte)

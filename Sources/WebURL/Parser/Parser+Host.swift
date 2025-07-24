@@ -76,7 +76,7 @@ extension ParsedHost {
       } ?? true
     if needsPercentDecoding {
       result = ParsedHost._parseSpecialHostname(
-        hostname.lazy.percentDecoded(), schemeKind, isPercentDecoded: true, callback: &callback
+        hostname.lazy.percentDecoded(substitutions: NoSubstitutions()), schemeKind, isPercentDecoded: true, callback: &callback
       )
     } else {
       result = ParsedHost._parseSpecialHostname(
@@ -380,7 +380,7 @@ extension ParsedHost {
       // Only fast-path the case when no additional processing is required.
       if scannedInfo.needsPercentDecoding || scannedInfo.needsLowercasing {
         writer.writeHostname(lengthIfKnown: scannedInfo.decodedCount, kind: .domain) {
-          $0(ASCII.Lowercased(bytes.lazy.percentDecoded()))
+          $0(ASCII.Lowercased(bytes.lazy.percentDecoded(substitutions: NoSubstitutions())))
         }
       } else {
         writer.writeHostname(lengthIfKnown: scannedInfo.decodedCount, kind: .domain) {

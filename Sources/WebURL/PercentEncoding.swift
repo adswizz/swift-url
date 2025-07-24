@@ -1214,7 +1214,7 @@ extension LazyCollectionProtocol where Element == UInt8 {
   ///
    @inline(__always)
   public func percentDecoded() -> LazilyPercentDecoded<Elements> {
-    percentDecoded(substitutions: .none)
+    percentDecoded(substitutions: NoSubstitutions())
   }
 }
 
@@ -1310,7 +1310,7 @@ extension StringProtocol {
   ///
    @inline(__always)
   public func percentDecodedBytesArray() -> [UInt8] {
-    percentDecodedBytesArray(substitutions: .none)
+      percentDecodedBytesArray(substitutions: NoSubstitutions())
   }
 }
 
@@ -1414,7 +1414,7 @@ extension StringProtocol {
   ///
    @inline(__always)
   public func percentDecoded() -> String {
-    percentDecoded(substitutions: .none)
+    percentDecoded(substitutions: NoSubstitutions())
   }
 }
 

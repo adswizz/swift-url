@@ -481,7 +481,7 @@ where Source: Collection, Source.Element == UInt8, EncodeSet: PercentEncodeSet {
 
   buffer.removeAll(keepingCapacity: true)
 
-  let decoded = source.lazy.percentDecoded()
+  let decoded = source.lazy.percentDecoded(substitutions: NoSubstitutions())
 
   var startOfContiguousRange = source.startIndex
 

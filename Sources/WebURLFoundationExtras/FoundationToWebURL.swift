@@ -561,7 +561,7 @@ extension WebURL._SPIs {
         // This is lowercasing the string, because we don't have a case-insensitive ASCII bytes comparison function.
         return foundationHost.flatMap { webURLHost.fastElementsEqual($0.lowercased().utf8) } ?? false
       case .opaque(let webURLHostname):
-        return foundationHostUTF8.flatMap { webURLHostname.lazy.percentDecoded().fastElementsEqual($0) } ?? false
+        return foundationHostUTF8.flatMap { webURLHostname.lazy.percentDecoded(substitutions: NoSubstitutions()).fastElementsEqual($0) } ?? false
       case .empty:
         // Foundation.URL.host returns nil for empty hostnames.
         return foundationHost == nil
@@ -689,7 +689,7 @@ extension WebURL._SPIs {
     let userOK = foundationURL.user._withContiguousUTF8 { foundationUser -> Bool in
       switch (webURL.utf8.username, foundationUser) {
       case (.some(let webURLUsername), .some(let foundationUser)):
-        return webURLUsername.lazy.percentDecoded().fastElementsEqual(foundationUser)
+        return webURLUsername.lazy.percentDecoded(substitutions: NoSubstitutions()).fastElementsEqual(foundationUser)
       case (.none, .none):
         return true
       case (.none, .some(let foundationUser)):
@@ -735,7 +735,7 @@ extension WebURL._SPIs {
     guard let fndRawPath = URLComponents(url: foundationURL, resolvingAgainstBaseURL: true)?.percentEncodedPath else {
       return true  // Unable to validate.
     }
-    guard !fndRawPath.isEmpty, !fndRawPath.utf8.lazy.percentDecoded().fastContains(UInt8(ascii: ";")) else {
+    guard !fndRawPath.isEmpty, !fndRawPath.utf8.lazy.percentDecoded(substitutions: NoSubstitutions()).fastContains(UInt8(ascii: ";")) else {
       return true  // Unable to validate.
     }
     guard !fndRawPath.utf8.fastContains(UInt8(ascii: "\\")) else {

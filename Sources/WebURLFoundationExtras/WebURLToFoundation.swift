@@ -241,7 +241,7 @@ extension WebURL._SPIs {
           }
           return webURLHost.fastElementsEqual(foundationHost)
         }
-        return webURLHost.lazy.percentDecoded().fastElementsEqual(foundationHost)
+        return webURLHost.lazy.percentDecoded(substitutions: NoSubstitutions()).fastElementsEqual(foundationHost)
       case (.none, .none):
         return true
       case (.some(let webURLHost), .none):
@@ -354,7 +354,7 @@ extension WebURL._SPIs {
     let userOK = foundationURL.user._withContiguousUTF8 { foundationUser -> Bool in
       switch (webURL.utf8.username, foundationUser) {
       case (.some(let webURLUsername), .some(let foundationUser)):
-        return webURLUsername.lazy.percentDecoded().fastElementsEqual(foundationUser)
+        return webURLUsername.lazy.percentDecoded(substitutions: NoSubstitutions()).fastElementsEqual(foundationUser)
       case (.none, .none):
         return true
       case (.none, .some(let foundationUser)):
@@ -395,7 +395,7 @@ extension WebURL._SPIs {
     guard let fndRawPath = URLComponents(url: foundationURL, resolvingAgainstBaseURL: true)?.percentEncodedPath else {
       return true  // Unable to validate.
     }
-    guard !fndRawPath.isEmpty, !fndRawPath.utf8.lazy.percentDecoded().fastContains(UInt8(ascii: ";")) else {
+    guard !fndRawPath.isEmpty, !fndRawPath.utf8.lazy.percentDecoded(substitutions: NoSubstitutions()).fastContains(UInt8(ascii: ";")) else {
       return true  // Unable to validate.
     }
     guard !fndRawPath.utf8.fastContains(UInt8(ascii: "\\")) else {
@@ -433,7 +433,7 @@ extension WebURL._SPIs {
     // Opaque path:
 
     let foundationPath = foundationComponents.percentEncodedPath
-    guard !foundationPath.isEmpty, !foundationPath.utf8.lazy.percentDecoded().fastContains(UInt8(ascii: ";")) else {
+    guard !foundationPath.isEmpty, !foundationPath.utf8.lazy.percentDecoded(substitutions: NoSubstitutions()).fastContains(UInt8(ascii: ";")) else {
       return true  // Unable to validate.
     }
     guard foundationPath._withContiguousUTF8({ webURL.utf8.path.fastElementsEqual($0) }) else {

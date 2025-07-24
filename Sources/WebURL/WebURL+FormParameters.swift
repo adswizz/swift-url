@@ -331,7 +331,7 @@ extension WebURL.FormEncodedQueryParameters {
       _ keyToFind: StringType
     ) -> LazyFilterSequence<Self> where StringType: StringProtocol {
       self.lazy.filter { (_, key, _) in
-        utf8[key].lazy.percentDecoded(substitutions: .formEncoding).elementsEqual(keyToFind.utf8)
+        utf8[key].lazy.percentDecoded(substitutions: URLEncodeSet.FormEncoding.Substitutions()).elementsEqual(keyToFind.utf8)
       }
     }
   }
@@ -525,8 +525,8 @@ extension WebURL.FormEncodedQueryParameters {
     _ key: StringType, to newValue: StringType?
   ) where StringType: StringProtocol {
     reencodeQueryIfNeeded()
-    let encodedKeyToSet = key.percentEncoded(using: .formEncoding)
-    let encodedNewValue = newValue?.percentEncoded(using: .formEncoding)
+    let encodedKeyToSet = key.percentEncoded(using: URLEncodeSet.FormEncoding())
+    let encodedNewValue = newValue?.percentEncoded(using: URLEncodeSet.FormEncoding())
     storage.setFormParamPair(encodedKey: encodedKeyToSet.utf8, encodedValue: encodedNewValue?.utf8)
   }
 }
@@ -808,7 +808,7 @@ extension URLStorage {
     if needsEscaping {
       appendFormParamPairs(
         fromEncoded: keyValuePairs.lazy.map {
-          ($0.0.lazy.percentEncoded(using: .formEncoding), $0.1.lazy.percentEncoded(using: .formEncoding))
+          ($0.0.lazy.percentEncoded(using: URLEncodeSet.FormEncoding()), $0.1.lazy.percentEncoded(using: URLEncodeSet.FormEncoding()))
         },
         lengthIfKnown: Int(combinedLength)
       )
