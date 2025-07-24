@@ -28,9 +28,9 @@
 ///
 public struct _StaticMember<Base> {
 
-  @usableFromInline
+  
   internal var base: Base
 
-  @inlinable
+  
   internal init(_ base: Base) { self.base = base }
 }

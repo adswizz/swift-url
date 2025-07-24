@@ -22,7 +22,7 @@ extension BidirectionalCollection {
   /// - parameters:
   ///    - predicate:  A closure which determines if the element should be omitted from the resulting slice.
   ///
-  @inlinable
+  
   internal func trim(where predicate: (Element) throws -> Bool) rethrows -> SubSequence {
     var sliceStart = startIndex
     var sliceEnd = endIndex

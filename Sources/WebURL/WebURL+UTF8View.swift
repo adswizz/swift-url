@@ -131,7 +131,7 @@ extension WebURL {
   ///
   /// - ``WebURL/WebURL/UTF8View``
   ///
-  @inlinable
+  
   public var utf8: UTF8View {
     get { storage.utf8 }
     _modify { yield &storage.utf8 }
@@ -160,10 +160,10 @@ extension WebURL {
   ///
   public struct UTF8View {
 
-    @usableFromInline
+    
     internal var storage: URLStorage
 
-    @inlinable
+    
     internal init(_ storage: URLStorage) {
       self.storage = storage
     }
@@ -172,7 +172,7 @@ extension WebURL {
 
 extension URLStorage {
 
-  @inlinable
+  
   internal var utf8: WebURL.UTF8View {
     get {
       WebURL.UTF8View(self)
@@ -211,68 +211,68 @@ extension WebURL.UTF8View: RandomAccessCollection {
   public typealias Indices = Range<Index>
   public typealias Element = UInt8
 
-  @inlinable
+  
   public var startIndex: Index {
     0
   }
 
-  @inlinable
+  
   public var endIndex: Index {
     storage.codeUnits.count
   }
 
-  @inlinable
+  
   public var indices: Range<Index> {
     Range(uncheckedBounds: (startIndex, endIndex))
   }
 
-  @inlinable
+  
   public subscript(position: Index) -> Element {
     // bounds-checking is performed by `ManagedArrayBuffer`.
     storage.codeUnits[position]
   }
 
-  @inlinable
+  
   public subscript(bounds: Range<Index>) -> Slice<Self> {
     Slice(base: self, bounds: bounds)
   }
 
-  @inlinable
+  
   public func index(after i: Index) -> Index {
     i &+ 1
   }
 
-  @inlinable
+  
   public func formIndex(after i: inout Index) {
     i &+= 1
   }
 
-  @inlinable
+  
   public func index(before i: Index) -> Index {
     i &- 1
   }
 
-  @inlinable
+  
   public func formIndex(before i: inout Index) {
     i &-= 1
   }
 
-  @inlinable
+  
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
     i &+ distance
   }
 
-  @inlinable
+  
   public var count: Int {
     endIndex
   }
 
-  @inlinable
+  
   public func distance(from start: Index, to end: Index) -> Int {
     end &- start
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public func withContiguousStorageIfAvailable<R>(_ body: (UnsafeBufferPointer<UInt8>) throws -> R) rethrows -> R? {
     try withUnsafeBufferPointer(body)
   }
@@ -288,7 +288,7 @@ extension WebURL.UTF8View: RandomAccessCollection {
   /// - parameters:
   ///   - body: A closure which processes the content of the serialized URL.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func withUnsafeBufferPointer<R>(_ body: (UnsafeBufferPointer<UInt8>) throws -> R) rethrows -> R {
     try storage.codeUnits.withUnsafeBufferPointer(body)
   }
@@ -307,7 +307,7 @@ extension Slice where Base == WebURL.UTF8View {
   /// - parameters:
   ///   - body: A closure which processes the content of the serialized URL.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func withUnsafeBufferPointer<R>(_ body: (UnsafeBufferPointer<UInt8>) throws -> R) rethrows -> R {
     try base.storage.codeUnits.withUnsafeBufferPointer(range: startIndex..<endIndex, body)
   }
@@ -343,7 +343,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/resolve(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func resolve<UTF8Bytes>(
     _ utf8: UTF8Bytes
   ) -> WebURL? where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
@@ -358,7 +358,7 @@ extension WebURL.UTF8View {
 
 
 // Inlining:
-// The setter implementations in URLStorage are all `@inlinable @inline(never)`, so they will be specialized
+// The setter implementations in URLStorage are all ` @inline(never)`, so they will be specialized
 // but never inlined. The generic entrypoints here use `@inline(__always)`, so withContiguousStorageIfAvailable
 // can be eliminated and call the correct specialization directly.
 
@@ -404,7 +404,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/setScheme(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public mutating func setScheme<UTF8Bytes>(
     _ newScheme: UTF8Bytes
   ) throws where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -454,7 +454,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/setUsername(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public mutating func setUsername<UTF8Bytes>(
     _ newUsername: UTF8Bytes?
   ) throws where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -509,7 +509,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/setPassword(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public mutating func setPassword<UTF8Bytes>(
     _ newPassword: UTF8Bytes?
   ) throws where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -562,7 +562,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/setHostname(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public mutating func setHostname<UTF8Bytes>(
     _ newHostname: UTF8Bytes?
   ) throws where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
@@ -633,7 +633,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/setPath(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public mutating func setPath<UTF8Bytes>(
     _ newPath: UTF8Bytes
   ) throws where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
@@ -685,7 +685,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/setQuery(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public mutating func setQuery<UTF8Bytes>(
     _ newQuery: UTF8Bytes?
   ) throws where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -740,7 +740,7 @@ extension WebURL.UTF8View {
   ///
   /// - ``WebURL/WebURL/setFragment(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public mutating func setFragment<UTF8Bytes>(
     _ newFragment: UTF8Bytes?
   ) throws where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -778,7 +778,7 @@ extension WebURL.UTF8View {
     try result.get()
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal subscript(bounds: Range<URLStorage.SizeType>) -> Slice<WebURL.UTF8View> {
     self[bounds.toCodeUnitsIndices()]
   }

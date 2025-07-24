@@ -140,7 +140,7 @@ extension WebURL {
   @dynamicMemberLookup
   public struct FormEncodedQueryParameters {
 
-    @usableFromInline
+    
     internal var storage: URLStorage
 
     internal init(storage: URLStorage) {
@@ -169,7 +169,7 @@ extension WebURL.FormEncodedQueryParameters {
     return result.isEmpty ? nil : result
   }
 
-  @usableFromInline
+  
   internal mutating func reencodeQueryIfNeeded() {
     guard !storage.structure.queryIsKnownFormEncoded else { return }
     try! storage.utf8.setQuery(toKnownFormEncoded: formEncodedQueryBytes)
@@ -257,40 +257,40 @@ extension WebURL.FormEncodedQueryParameters {
   /// The sequence assumes the "&" and "=" delimiters have _not_ been encoded, but otherwise does not assume the contents of the keys or values
   /// to be encoded in any particular way.
   ///
-  @usableFromInline
+  
   internal struct RawKeyValuePairs<UTF8Bytes>: Sequence where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
 
     /// - Note: `pair` includes the trailing ampersand delimiter, unless the key-value pair ends at the end of the query string.
-    @usableFromInline
+    
     internal typealias Ranges = (
       pair: Range<UTF8Bytes.Index>, key: Range<UTF8Bytes.Index>, value: Range<UTF8Bytes.Index>
     )
 
-    @usableFromInline
+    
     internal var utf8: UTF8Bytes
 
-    @inlinable
+    
     internal init(utf8: UTF8Bytes) {
       self.utf8 = utf8
     }
 
-    @inlinable
+    
     internal func makeIterator() -> Iterator {
       return Iterator(remaining: utf8[...])
     }
 
-    @usableFromInline
+    
     internal struct Iterator: IteratorProtocol {
 
-      @usableFromInline
+      
       internal var remaining: UTF8Bytes.SubSequence
 
-      @inlinable
+      
       internal init(remaining: UTF8Bytes.SubSequence) {
         self.remaining = remaining
       }
 
-      @inlinable
+      
       internal mutating func next() -> Ranges? {
 
         guard remaining.isEmpty == false else {
@@ -326,7 +326,7 @@ extension WebURL.FormEncodedQueryParameters {
     ///
     /// This is useful in situations where the query string is not known to be precisely form-encoded (e.g. contains spaces, or extra percent-encoding).
     ///
-    @inlinable
+    
     internal func filteredToUnencodedKey<StringType>(
       _ keyToFind: StringType
     ) -> LazyFilterSequence<Self> where StringType: StringProtocol {
@@ -353,7 +353,7 @@ extension WebURL.FormEncodedQueryParameters {
   /// > Keys are found in the URL's query even if they are form-encoded,
   /// > but non-ASCII keys require an exact Unicode scalar match.
   ///
-  @inlinable
+  
   public func contains<StringType>(_ key: StringType) -> Bool where StringType: StringProtocol {
     guard let queryUTF8 = storage.utf8.query else { return false }
     var iter = RawKeyValuePairs(utf8: queryUTF8).filteredToUnencodedKey(key).makeIterator()
@@ -382,7 +382,7 @@ extension WebURL.FormEncodedQueryParameters {
   /// > Keys are found in the URL's query even if they are form-encoded,
   /// > but non-ASCII keys require an exact Unicode scalar match.
   ///
-  @inlinable
+  
   public func get<StringType>(_ key: StringType) -> String? where StringType: StringProtocol {
     guard let queryUTF8 = storage.utf8.query else { return nil }
     var iter = RawKeyValuePairs(utf8: queryUTF8).filteredToUnencodedKey(key).makeIterator()
@@ -407,7 +407,7 @@ extension WebURL.FormEncodedQueryParameters {
   /// > Keys are found in the URL's query even if they are form-encoded,
   /// > but non-ASCII keys require an exact Unicode scalar match.
   ///
-  @inlinable
+  
   public func getAll<StringType>(_ key: StringType) -> [String] where StringType: StringProtocol {
     guard let queryUTF8 = storage.utf8.query else { return [] }
     return RawKeyValuePairs(utf8: queryUTF8).filteredToUnencodedKey(key).map {
@@ -449,7 +449,7 @@ extension WebURL.FormEncodedQueryParameters {
   ///
   /// The key and value must **not** be form-encoded, as this view will apply its own form-encoding.
   ///
-  @inlinable
+  
   public mutating func append<StringType>(_ key: StringType, value: StringType) where StringType: StringProtocol {
     append(contentsOf: CollectionOfOne((key, value)))
   }
@@ -471,7 +471,7 @@ extension WebURL.FormEncodedQueryParameters {
   /// > Keys are found in the URL's query even if they are form-encoded,
   /// > but non-ASCII keys require an exact Unicode scalar match.
   ///
-  @inlinable
+  
   public mutating func remove<StringType>(_ key: StringType) where StringType: StringProtocol {
     set(key, to: nil)
   }
@@ -520,7 +520,7 @@ extension WebURL.FormEncodedQueryParameters {
   /// > Keys are found in the URL's query even if they are form-encoded,
   /// > but non-ASCII keys require an exact Unicode scalar match.
   ///
-  @inlinable
+  
   public mutating func set<StringType>(
     _ key: StringType, to newValue: StringType?
   ) where StringType: StringProtocol {
@@ -565,7 +565,7 @@ extension WebURL.FormEncodedQueryParameters {
   ///
   /// The keys and values must **not** be form-encoded, as this view will apply its own form-encoding.
   ///
-  @inlinable
+  
   public mutating func append<CollectionType, StringType>(
     contentsOf keyValuePairs: CollectionType
   ) where CollectionType: Collection, CollectionType.Element == (StringType, StringType), StringType: StringProtocol {
@@ -603,7 +603,7 @@ extension WebURL.FormEncodedQueryParameters {
   ///
   /// The keys and values must **not** be form-encoded, as this view will apply its own form-encoding.
   ///
-  @inlinable
+  
   public static func += <CollectionType, StringType>(
     lhs: inout WebURL.FormEncodedQueryParameters, rhs: CollectionType
   ) where CollectionType: Collection, CollectionType.Element == (StringType, StringType), StringType: StringProtocol {
@@ -642,7 +642,7 @@ extension WebURL.FormEncodedQueryParameters {
   ///
   /// The keys and values must **not** be form-encoded, as this view will apply its own form-encoding.
   ///
-  @inlinable
+  
   public mutating func append<CollectionType, StringType>(
     contentsOf keyValuePairs: CollectionType
   )
@@ -683,7 +683,7 @@ extension WebURL.FormEncodedQueryParameters {
   ///
   /// The keys and values must **not** be form-encoded, as this view will apply its own form-encoding.
   ///
-  @inlinable
+  
   public static func += <CollectionType, StringType>(
     lhs: inout WebURL.FormEncodedQueryParameters, rhs: CollectionType
   )
@@ -732,7 +732,7 @@ extension WebURL.FormEncodedQueryParameters {
   /// > before appending (using the standard library's Unicode-aware comparison), in order to produce a repeatable
   /// > result.
   ///
-  @inlinable
+  
   public mutating func append<StringType>(
     contentsOf keyValuePairs: [StringType: StringType]
   ) where StringType: StringProtocol {
@@ -774,7 +774,7 @@ extension WebURL.FormEncodedQueryParameters {
   /// > before appending (using the standard library's Unicode-aware comparison), in order to produce a repeatable
   /// > result.
   ///
-  @inlinable
+  
   public static func += <StringType>(
     lhs: inout WebURL.FormEncodedQueryParameters, rhs: [StringType: StringType]
   ) where StringType: StringProtocol {
@@ -792,7 +792,7 @@ extension URLStorage {
 
   /// Appends the given key-value pairs to this URL's query, form-encoding them as it does so.
   ///
-  @inlinable
+  
   internal mutating func appendFormParamPairs<C, UTF8Bytes>(
     fromUnencoded keyValuePairs: C
   ) where C: Collection, C.Element == (UTF8Bytes, UTF8Bytes), UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -823,7 +823,7 @@ extension URLStorage {
   ///   - keyValuePairs: The key-value pairs to be appended to the query. Must be form-encoded.
   ///   - lengthIfKnown: The combined length of all keys and values, if known. Must not include `=` or `&` separator characters.
   ///
-  @inlinable
+  
   internal mutating func appendFormParamPairs<C, UTF8Bytes>(
     fromEncoded keyValuePairs: C, lengthIfKnown: Int? = nil
   ) where C: Collection, C.Element == (UTF8Bytes, UTF8Bytes), UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -892,7 +892,7 @@ extension URLStorage {
   /// - important: This method assumes that the query string is already minimally `application/x-www-form-urlencoded`; i.e. that
   ///              pairs which match the given key encode it using exactly the same code-units.
   ///
-  @inlinable
+  
   internal mutating func setFormParamPair<UTF8Bytes>(
     encodedKey: UTF8Bytes, encodedValue: UTF8Bytes?
   ) where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {

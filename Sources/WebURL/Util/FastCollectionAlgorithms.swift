@@ -17,7 +17,7 @@ extension Collection {
   /// Returns the index of the first element to match the given predicate,
   /// or `nil` if no elements match.
   ///
-  @inlinable
+  
   internal func fastFirstIndex(where predicate: (Element) -> Bool) -> Index? {
     fastFirstIndex(from: startIndex, to: endIndex, where: predicate)
   }
@@ -28,7 +28,7 @@ extension Collection {
   /// This function is equivalent to `self[start..<end].fastFirstIndex(where: predicate)`,
   /// except that it avoids construction of the slice, which can in turn avoid ARC traffic.
   ///
-  @inlinable
+  
   internal func fastFirstIndex(from start: Index, to end: Index, where predicate: (Element) -> Bool) -> Index? {
     // This function should be re-evaluated once the following compiler/language enhancements ship:
     // - OSSA modules: https://forums.swift.org/t/arc-overhead-when-wrapping-a-class-in-a-struct-which-is-only-borrowed/62037/8
@@ -43,7 +43,7 @@ extension Collection {
 
   /// Returns a subsequence of elements which match the given predicate, starting at `startIndex`.
   ///
-  @inlinable
+  
   internal func fastPrefix(where predicate: (Element) -> Bool) -> SubSequence {
     if let endOfPrefix = fastFirstIndex(where: { !predicate($0) }) {
       return self[Range(uncheckedBounds: (startIndex, endOfPrefix))]
@@ -53,7 +53,7 @@ extension Collection {
 
   /// Returns a subsequence of elements formed by discarding elements at the front which match the given predicate.
   ///
-  @inlinable
+  
   internal func fastDrop(while predicate: (Element) -> Bool) -> SubSequence {
     if let firstToKeep = fastFirstIndex(where: { !predicate($0) }) {
       return self[Range(uncheckedBounds: (firstToKeep, endIndex))]
@@ -64,7 +64,7 @@ extension Collection {
   /// Whether all elements of the collection satisfy the given predicate.
   /// If the collection is empty, returns `true`.
   ///
-  @inlinable
+  
   internal func fastAllSatisfy(_ predicate: (Element) -> Bool) -> Bool {
     fastFirstIndex(where: { !predicate($0) }) == nil
   }
@@ -72,7 +72,7 @@ extension Collection {
 
 extension Collection where Element: Equatable {
 
-  @inlinable @inline(__always)  // The closure should be inlined.
+   @inline(__always)  // The closure should be inlined.
   internal func fastFirstIndex(of element: Element) -> Index? {
     fastFirstIndex(where: { $0 == element })
   }
@@ -82,7 +82,7 @@ extension Collection where SubSequence == Self {
 
   /// Removes and returns the first element of this collection, if it is not empty.
   ///
-  @inlinable
+  
   internal mutating func fastPopFirst() -> Element? {
     guard startIndex < endIndex else { return nil }
     let element = self[startIndex]
@@ -99,7 +99,7 @@ extension BidirectionalCollection {
   /// that this uses  `>` and `<` rather than `==` and `!=` to compare indexes,
   /// which allows bounds-checking to be more thoroughly eliminated.
   ///
-  @inlinable
+  
   internal func fastLastIndex(where predicate: (Element) -> Bool) -> Index? {
     var i = endIndex
     while i > startIndex {
@@ -122,7 +122,7 @@ extension BidirectionalCollection where Element: Equatable {
   /// that this uses  `>` and `<` rather than `==` and `!=` to compare indexes,
   /// which allows bounds-checking to be more thoroughly eliminated.
   ///
-  @inlinable @inline(__always)  // The closure should be inlined.
+   @inline(__always)  // The closure should be inlined.
   internal func fastLastIndex(of element: Element) -> Index? {
     fastLastIndex(where: { $0 == element })
   }

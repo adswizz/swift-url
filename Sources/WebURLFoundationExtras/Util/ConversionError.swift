@@ -13,7 +13,6 @@
 // limitations under the License.
 
 import Foundation
-import WebURL
 
 /// An Error which is thrown when a `WebURL` value could not be converted to a `Foundation.URL`.
 ///

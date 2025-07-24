@@ -19,7 +19,7 @@
   // --------------------------------------------
 
 
-  @usableFromInline
+  
   internal enum HexStringFormat {
     /// Format without any leading zeroes, e.g. `0x2`.
     case minimal
@@ -31,12 +31,12 @@
 
   extension FixedWidthInteger {
 
-    @usableFromInline
+    
     internal func hexString(format: HexStringFormat = .fullWidth) -> String {
       "0x" + unprefixedHexString(format: format)
     }
 
-    @usableFromInline
+    
     internal func unprefixedHexString(format: HexStringFormat) -> String {
       let minimal = String(self, radix: 16, uppercase: true)
       switch format {
@@ -70,7 +70,7 @@
     output.write(
       #"""
       // swift-format-ignore
-      @usableFromInline
+      
       internal let \#(name): [\#(elementType)] = [
       """#
     )

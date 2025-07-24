@@ -155,7 +155,7 @@ extension WebURL {
   ///
   public struct PathComponents {
 
-    @usableFromInline
+    
     internal var storage: URLStorage
 
     internal init(storage: URLStorage) {
@@ -190,20 +190,20 @@ extension WebURL.PathComponents {
     /// Note that this includes the leading "/", so paths which end in a "/" include a trailing empty component
     /// before reaching endIndex.
     ///
-    @usableFromInline
+    
     internal var range: Range<Int>
 
-    @inlinable
+    
     internal init(codeUnitRange: Range<Int>) {
       self.range = codeUnitRange
     }
 
-    @inlinable
+    
     internal init(codeUnitRange: Range<URLStorage.SizeType>) {
       self.range = codeUnitRange.toCodeUnitsIndices()
     }
 
-    @inlinable
+    
     public static func < (lhs: Index, rhs: Index) -> Bool {
       lhs.range.lowerBound < rhs.range.lowerBound
     }
@@ -357,7 +357,7 @@ extension WebURL.PathComponents {
   ///   - newComponents: The components to insert into the path.
   /// -  returns: The locations of the inserted components in the URL's path.
   ///
-  @inlinable
+  
   @discardableResult
   public mutating func replaceSubrange<Components>(
     _ bounds: Range<Index>, with newComponents: Components
@@ -408,7 +408,7 @@ extension WebURL.PathComponents {
   ///   - newComponents: The components to insert into the path. Assumed to already be percent-encoded.
   /// -  returns: The locations of the inserted components in the URL's path.
   ///
-  @inlinable
+  
   @discardableResult
   public mutating func replaceSubrange<Components>(
     _ range: Range<Index>, withPercentEncodedComponents newComponents: Components
@@ -453,7 +453,7 @@ extension WebURL.PathComponents {
   ///   - position: The position at which to insert the components.
   /// - returns: The locations of the inserted components in the URL's path.
   ///
-  @inlinable
+  
   @discardableResult
   public mutating func insert<Components>(
     contentsOf newComponents: Components, at position: Index
@@ -489,7 +489,7 @@ extension WebURL.PathComponents {
   /// - parameter newComponents: The components to add to end of the path.
   /// - returns: The locations of the appended components in the URL's path.
   ///
-  @inlinable
+  
   @discardableResult
   public mutating func append<Components>(
     contentsOf newComponents: Components
@@ -526,7 +526,7 @@ extension WebURL.PathComponents {
   ///   - lhs: The URL's ``WebURL/pathComponents-swift.property`` view.
   ///   - rhs: The components to add to end of the path.
   ///
-  @inlinable
+  
   public static func += <Components>(
     lhs: inout WebURL.PathComponents, rhs: Components
   ) where Components: Collection, Components.Element: StringProtocol {
@@ -591,7 +591,7 @@ extension WebURL.PathComponents {
   ///   - newComponent: The value to set the component to.
   /// - returns: A new range of indices encompassing the replaced component.
   ///
-  @inlinable
+  
   @discardableResult
   public mutating func replaceComponent<Component>(
     at position: Index, with newComponent: Component
@@ -633,7 +633,7 @@ extension WebURL.PathComponents {
   ///            The range's `lowerBound` is the index of the inserted component,
   ///            and its `upperBound` is the new location of the component previously at `position`.
   ///
-  @inlinable
+  
   @discardableResult
   public mutating func insert<Component>(
     _ newComponent: Component, at position: Index
@@ -665,7 +665,7 @@ extension WebURL.PathComponents {
   /// - parameter newComponents: The component to add to end of the path.
   /// - returns: The location of the new component in the path, or `endIndex` if the component was ignored.
   ///
-  @inlinable
+  
   @discardableResult
   public mutating func append<Component>(
     _ newComponent: Component
@@ -769,13 +769,13 @@ extension WebURL.PathComponents {
 
 extension URLStorage {
 
-  @inlinable
+  
   internal var pathComponentsStartIndex: WebURL.PathComponents.Index {
     let pathStart = structure.rangeForReplacingCodeUnits(of: .path).lowerBound
     return WebURL.PathComponents.Index(codeUnitRange: pathStart..<pathStart + structure.firstPathComponentLength)
   }
 
-  @inlinable
+  
   internal var pathComponentsEndIndex: WebURL.PathComponents.Index {
     let pathEnd = structure.rangeForReplacingCodeUnits(of: .path).upperBound
     return WebURL.PathComponents.Index(codeUnitRange: pathEnd..<pathEnd)
@@ -785,7 +785,7 @@ extension URLStorage {
   ///
   /// If `componentStartOffset` is the `upperBound` of the path range, the returned offset is `nil`.
   ///
-  @inlinable
+  
   internal func endOfPathComponent(startingAt componentStartOffset: Int) -> Int? {
     let pathRange = structure.rangeForReplacingCodeUnits(of: .path).toCodeUnitsIndices()
     guard pathRange.contains(componentStartOffset) else { return nil }
@@ -802,7 +802,7 @@ extension URLStorage {
   /// - If `componentEndOffset` is the `lowerBound` of the path range, the returned offset is `nil`
   ///   (as there is no component whose `endIndex` is the `lowerBound` of the path range).
   ///
-  @inlinable
+  
   internal func startOfPathComponent(endingAt componentEndOffset: Int) -> Int? {
     let pathRange = structure.rangeForReplacingCodeUnits(of: .path).toCodeUnitsIndices()
     guard componentEndOffset > pathRange.lowerBound, componentEndOffset <= pathRange.upperBound else { return nil }
@@ -822,7 +822,7 @@ extension URLStorage {
   ///
   /// If this URL has an opaque path, a runtime error is triggered.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func _clearPath() -> Range<WebURL.PathComponents.Index> {
 
     let oldPathRange = structure.rangeForReplacingCodeUnits(of: .path)
@@ -863,7 +863,7 @@ extension URLStorage {
   ///
   /// If this URL has an opaque path, a runtime error is triggered.
   ///
-  @inlinable
+  
   internal mutating func replacePathComponents<Components, EncodeSet>(
     _ replacedIndices: Range<WebURL.PathComponents.Index>,
     with components: Components,
@@ -1021,12 +1021,12 @@ extension URLStorage {
     return Range(uncheckedBounds: (newLowerBound, newUpperBound))
   }
 
-  @inlinable
+  
   internal var _hasDirectoryPath: Bool {
     utf8.path.last == ASCII.forwardSlash.codePoint
   }
 
-  @inlinable
+  
   internal mutating func _normalizeWindowsDriveLetterIfPresent() {
     guard case .file = structure.schemeKind, structure.firstPathComponentLength == 3 else { return }
     let firstComponent = utf8.path.dropFirst().prefix(2)
@@ -1051,13 +1051,13 @@ extension URLStorage {
 /// This encode-set **does not** include the "%" character, so any sequences of "%XX" (where X is a hex character)
 /// are interpreted as intentional percent-encoding and will not be percent-encoded again.
 ///
-@usableFromInline
+
 internal struct PreencodedPathComponentEncodeSet: PercentEncodeSet {
 
-  @inlinable
+  
   internal init() {}
 
-  @inlinable
+  
   internal func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
     __shouldPercentEncode(URLEncodeSet.Path.self, ascii: codePoint)
       || codePoint == ASCII.forwardSlash.codePoint
@@ -1074,13 +1074,13 @@ internal struct PreencodedPathComponentEncodeSet: PercentEncodeSet {
 /// This encode-set **includes** the "%" character, so any sequences of "%XX" (where X is a hex character)
 /// are interpreted as coincidence and will be percent-encoded to "%25XX".
 ///
-@usableFromInline
+
 internal struct PathComponentEncodeSet: PercentEncodeSet {
 
-  @inlinable
+  
   internal init() {}
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
     PreencodedPathComponentEncodeSet().shouldPercentEncode(ascii: codePoint)
       || codePoint == ASCII.percentSign.codePoint

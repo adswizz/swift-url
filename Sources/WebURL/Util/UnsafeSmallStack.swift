@@ -21,22 +21,22 @@
 /// This type is unsafe, as it does not own the memory used to store elements, and it is your responsibility
 /// to ensure that its lifetime does not exceed that of the memory it points to.
 ///
-@usableFromInline
+
 internal struct UnsafeSmallStack<Element> {
 
-  @usableFromInline
+  
   internal var _storage: UnsafeMutablePointer<Element?>
 
-  @usableFromInline
+  
   internal var _capacity: UInt8
 
-  @usableFromInline
+  
   internal var _count: UInt8
 
   /// Creates an `UnsafeSmallStack` over the given region of memory, containing instances of `Optional<Element>`.
   /// The entire capacity must be initialized - e.g. to `Optional<Element>.none`/`nil`.
   ///
-  @inlinable
+  
   internal init(ptr: UnsafeMutablePointer<Element?>, capacity: UInt8) {
     self._storage = ptr
     self._capacity = capacity
@@ -46,25 +46,25 @@ internal struct UnsafeSmallStack<Element> {
 
 extension UnsafeSmallStack: RandomAccessCollection {
 
-  @usableFromInline
+  
   internal typealias Index = UInt8
 
-  @inlinable
+  
   internal var startIndex: UInt8 { 0 }
 
-  @inlinable
+  
   internal var endIndex: UInt8 { _count }
 
-  @inlinable
+  
   internal var count: Int { Int(_count) }
 
-  @inlinable
+  
   internal func index(after i: UInt8) -> UInt8 { i &+ 1 }
 
-  @inlinable
+  
   internal func index(before i: UInt8) -> UInt8 { i &- 1 }
 
-  @inlinable
+  
   internal subscript(position: UInt8) -> Element {
     precondition(position < _count)
     return (_storage + Int(position)).pointee.unsafelyUnwrapped
@@ -76,7 +76,7 @@ extension UnsafeSmallStack {
   /// Appends an item to the end of the stack.
   /// If the stack has no more capacity, a runtime error is triggered.
   ///
-  @inlinable
+  
   internal mutating func push(_ newElement: Element) {
     precondition(_count < _capacity)
     (_storage + Int(_count)).pointee = newElement
@@ -86,14 +86,14 @@ extension UnsafeSmallStack {
   /// Removes the last item from the stack.
   /// If the stack is empty, a runtime error is triggered.
   ///
-  @inlinable
+  
   internal mutating func pop(_ newElement: Element) {
     precondition(_count > 0)
     (_storage + Int(_count)).pointee = nil
     _count &-= 1
   }
 
-  @inlinable
+  
   internal static func += (_ stack: inout Self, _ newElement: Element) {
     stack.push(newElement)
   }
@@ -103,7 +103,7 @@ extension UnsafeSmallStack {
 ///
 /// - important: The lifetime of the `UnsafeSmallStack` must not escape the duration of `body`.
 ///
-@inlinable @inline(__always)
+ @inline(__always)
 func withUnsafeSmallStack_2<Element, Result>(
   of: Element.Type, _ body: (inout UnsafeSmallStack<Element>) -> Result
 ) -> Result {

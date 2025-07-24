@@ -26,7 +26,7 @@
     /// The memory at this pointer plus offset must be initialized to `T` or another type
     /// that is layout compatible with `T`. It does not need to be aligned for access to `T`.
     ///
-    @inlinable @inline(__always)
+     @inline(__always)
     internal func loadUnaligned<T>(fromByteOffset offset: Int = 0, as: T.Type) -> T where T: FixedWidthInteger {
       assert(_isPOD(T.self))
       var val: T = 0
@@ -59,7 +59,7 @@ extension UnsafeMutableBufferPointer {
   /// This is like the standard library's `initialize(from:)` method, except that it doesn't return an iterator of remaining elements from the source,
   /// and thus is able to be significantly faster for sources which implement `withContiguousStorageIfAvailable`.
   ///
-  @inlinable
+  
   internal func fastInitialize<S>(from source: S) -> Int where S: Sequence, S.Element == Element {
     // UMBP.initialize(from:) is slow with slices. https://bugs.swift.org/browse/SR-14491
     let _bytesWritten = source.withContiguousStorageIfAvailable { srcBuffer -> Int in
@@ -84,7 +84,7 @@ extension UnsafeMutableBufferPointer {
 
 // Arity 2:
 
-@inlinable @inline(__always)
+ @inline(__always)
 internal func withUnsafeBufferPointerToElements<T, Result>(
   tuple: (T, T), _ body: (UnsafeBufferPointer<T>) -> Result
 ) -> Result {
@@ -94,7 +94,7 @@ internal func withUnsafeBufferPointerToElements<T, Result>(
   }
 }
 
-@inlinable @inline(__always)
+ @inline(__always)
 internal func withUnsafeMutableBufferPointerToElements<T, Result>(
   tuple: inout (T, T), _ body: (inout UnsafeMutableBufferPointer<T>) -> Result
 ) -> Result {
@@ -106,7 +106,7 @@ internal func withUnsafeMutableBufferPointerToElements<T, Result>(
 
 // Arity 4:
 
-@inlinable @inline(__always)
+ @inline(__always)
 internal func withUnsafeMutableBufferPointerToElements<T, Result>(
   tuple: inout (T, T, T, T), _ body: (inout UnsafeMutableBufferPointer<T>) -> Result
 ) -> Result {
@@ -118,7 +118,7 @@ internal func withUnsafeMutableBufferPointerToElements<T, Result>(
 
 // Arity 8:
 
-@inlinable @inline(__always)
+ @inline(__always)
 internal func withUnsafeBufferPointerToElements<T, Result>(
   tuple: (T, T, T, T, T, T, T, T), _ body: (UnsafeBufferPointer<T>) -> Result
 ) -> Result {
@@ -128,7 +128,7 @@ internal func withUnsafeBufferPointerToElements<T, Result>(
   }
 }
 
-@inlinable @inline(__always)
+ @inline(__always)
 internal func withUnsafeMutableBufferPointerToElements<T, Result>(
   tuple: inout (T, T, T, T, T, T, T, T), _ body: (inout UnsafeMutableBufferPointer<T>) -> Result
 ) -> Result {
@@ -146,7 +146,7 @@ internal func withUnsafeMutableBufferPointerToElements<T, Result>(
 
 extension UnsafeBufferPointer {
 
-  @inlinable
+  
   internal var boundsChecked: UnsafeBoundsCheckedBufferPointer<Element> {
     UnsafeBoundsCheckedBufferPointer(self)
   }
@@ -322,18 +322,18 @@ extension UnsafeBufferPointer {
 /// So it's still unsafe, but the situations where unsafe, undefined behaviour could be invoked are easier to spot,
 /// even in complex `Collection` algorithms.
 ///
-@usableFromInline
+
 internal struct UnsafeBoundsCheckedBufferPointer<Element> {
 
-  @usableFromInline
+  
   internal var baseAddress: Optional<UnsafePointer<Element>>
 
-  @usableFromInline
+  
   internal var bounds: Range<UInt>
 
   /// Convenience initializer for creating a bounds-checked view of the given `UnsafeBufferPointer`.
   ///
-  @inlinable
+  
   internal init(_ buffer: UnsafeBufferPointer<Element>) {
     // We trust UnsafeBufferPointer to meet our conditions:
     // - 'count' is within 0..<Int.max
@@ -348,7 +348,7 @@ internal struct UnsafeBoundsCheckedBufferPointer<Element> {
   /// - precondition: If `size` is greater than 0, `baseAddress` must not be `nil`.
   ///                 If `size` is 0, `baseAddress` may be `nil`, but doesn't have to be.
   ///
-  @inlinable
+  
   internal init(baseAddress: UnsafePointer<Element>?, size: UInt) {
     // By limiting the size to `Int.max`, and bounds-checking every slice's (upperBound <= base.endIndex),
     // we ensure that every valid index, and every distance between valid indices, fits in a signed integer.
@@ -364,7 +364,7 @@ internal struct UnsafeBoundsCheckedBufferPointer<Element> {
 
   /// Do not use. `internal` for inline purposes only.
   ///
-  @inlinable
+  
   internal init(_doNotUse_precheckedSliceOf base: Self, bounds: Range<UInt>) {
     // When slicing, we don't actually check that `bounds.lowerBound` (i.e. our new `startIndex`) is actually in-bounds,
     // only that the new `endIndex` is not greater than the parent's `endIndex`.
@@ -375,13 +375,13 @@ internal struct UnsafeBoundsCheckedBufferPointer<Element> {
     self.bounds = bounds
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func boundsCheckForRead(_ index: UInt) {
     assert(index >= startIndex, "UnsafeBoundsCheckedBufferPointer: Invalid read. index < startIndex")
     precondition(index < endIndex, "UnsafeBoundsCheckedBufferPointer: Invalid read. index >= endIndex")
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func boundsCheckForSlice(_ range: Range<UInt>) {
     assert(range.lowerBound >= startIndex, "UnsafeBoundsCheckedBufferPointer: Invalid slice. lowerBound < startIndex")
     precondition(range.upperBound <= endIndex, "UnsafeBoundsCheckedBufferPointer: Invalid slice. upperBound > endIndex")
@@ -390,41 +390,41 @@ internal struct UnsafeBoundsCheckedBufferPointer<Element> {
 
 extension UnsafeBoundsCheckedBufferPointer: RandomAccessCollection {
 
-  @inlinable
+  
   internal var startIndex: UInt {
     bounds.lowerBound
   }
 
-  @inlinable
+  
   internal var endIndex: UInt {
     bounds.upperBound
   }
 
-  @inlinable
+  
   internal var count: Int {
     Int(bitPattern: endIndex &- startIndex)
   }
 
-  @inlinable
+  
   internal var isEmpty: Bool {
     // We don't actually expect startIndex to be greater than endIndex, but by writing it this way
     // rather than `startIndex != endIndex`, we communicate that `!isEmpty` means `startIndex < endIndex`.
     startIndex >= endIndex
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal subscript(position: UInt) -> Element {
     boundsCheckForRead(position)
     return baseAddress.unsafelyUnwrapped[Int(bitPattern: position)]
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal subscript(sliceBounds: Range<UInt>) -> UnsafeBoundsCheckedBufferPointer<Element> {
     boundsCheckForSlice(sliceBounds)
     return UnsafeBoundsCheckedBufferPointer(_doNotUse_precheckedSliceOf: self, bounds: sliceBounds)
   }
 
-  @inlinable
+  
   internal var indices: Range<UInt> {
     bounds
   }
@@ -435,37 +435,37 @@ extension UnsafeBoundsCheckedBufferPointer: RandomAccessCollection {
   // It's no different to a 10-element Array giving you an Index of 1000 if you call 'index(after:)' enough times.
   // The important thing for memory safety is that we bounds-check the actual read from the pointer.
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func index(after i: UInt) -> UInt {
     i &+ 1
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func formIndex(after i: inout UInt) {
     i &+= 1
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func index(before i: UInt) -> UInt {
     i &- 1
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func formIndex(before i: inout UInt) {
     i &-= 1
   }
 
-  @inlinable
+  
   internal func index(_ i: UInt, offsetBy distance: Int) -> UInt {
     UInt(bitPattern: Int(bitPattern: i) &+ distance)
   }
 
-  @inlinable
+  
   internal func formIndex(_ i: inout UInt, offsetBy distance: Int) {
     i = UInt(bitPattern: Int(bitPattern: i) &+ distance)
   }
 
-  @inlinable
+  
   internal func index(_ i: UInt, offsetBy n: Int, limitedBy limit: UInt) -> UInt? {
     let l = distance(from: i, to: limit)
     if n > 0 ? l >= 0 && l < n : l <= 0 && n < l {
@@ -474,12 +474,12 @@ extension UnsafeBoundsCheckedBufferPointer: RandomAccessCollection {
     return UInt(bitPattern: Int(bitPattern: i) &+ n)
   }
 
-  @inlinable
+  
   internal func distance(from start: UInt, to end: UInt) -> Int {
     Int(bitPattern: end) &- Int(bitPattern: start)
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func withContiguousStorageIfAvailable<R>(
     _ body: (UnsafeBufferPointer<Element>) throws -> R
   ) rethrows -> R? {
@@ -496,13 +496,13 @@ extension UnsafeBoundsCheckedBufferPointer: RandomAccessCollection {
     )
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func _failEarlyRangeCheck(_ index: UInt, bounds: Range<UInt>) {}
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func _failEarlyRangeCheck(_ range: Range<UInt>, bounds: Range<UInt>) {}
 
-  @inlinable
+  
   internal func _copyContents(
     initializing destination: UnsafeMutableBufferPointer<Element>
   ) -> (Iterator, UnsafeMutableBufferPointer<Element>.Index) {
@@ -520,27 +520,27 @@ extension UnsafeBoundsCheckedBufferPointer: RandomAccessCollection {
 
 extension UnsafeBoundsCheckedBufferPointer {
 
-  @inlinable
+  
   internal func makeIterator() -> Iterator {
     Iterator(pointer: self, idx: startIndex)
   }
 
-  @usableFromInline
+  
   internal struct Iterator: IteratorProtocol {
 
-    @usableFromInline
+    
     internal var pointer: UnsafeBoundsCheckedBufferPointer
 
-    @usableFromInline
+    
     internal var idx: UInt
 
-    @inlinable
+    
     internal init(pointer: UnsafeBoundsCheckedBufferPointer<Element>, idx: UInt) {
       self.pointer = pointer
       self.idx = idx
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal mutating func next() -> Element? {
       guard idx < pointer.endIndex else { return nil }
       let i = idx

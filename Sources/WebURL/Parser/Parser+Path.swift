@@ -42,7 +42,7 @@
 ///
 /// - They may be empty components injected by the parser.
 ///
-@usableFromInline
+
 internal protocol _PathParser {
   associatedtype InputString: BidirectionalCollection where InputString.Element == UInt8
 
@@ -88,7 +88,7 @@ internal protocol _PathParser {
 
 extension _PathParser {
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func visitValidationError(_ error: ValidationError) {
     // No required action.
   }
@@ -100,7 +100,7 @@ extension _PathParser {
 // --------------------------------------------
 
 
-@usableFromInline
+
 internal struct _PathParserState {
 
   /// The parser's current popcount.
@@ -123,12 +123,12 @@ internal struct _PathParserState {
   /// Hence the final path is `"/p1/p3/p6"` - only, the parser discovers that information in reverse order
   /// `("p6", "p3", "p1")`.
   ///
-  @usableFromInline
+  
   internal var popcount: UInt
 
   /// A potential Windows drive letter component which has been deferred for later processing.
   ///
-  @usableFromInline
+  
   internal var deferredDrive: Optional<DeferredDrive>
 
   #if DEBUG
@@ -137,11 +137,11 @@ internal struct _PathParserState {
     /// Most URLs require either an authority segment or non-opaque path,
     /// therefore it is usually required that the path parser yields at least _something_.
     ///
-    @usableFromInline
+    
     internal var didYieldComponent: Bool
   #endif
 
-  @inlinable
+  
   internal init() {
     self.popcount = 0
     self.deferredDrive = nil
@@ -150,7 +150,7 @@ internal struct _PathParserState {
     #endif
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func markComponentWasYielded() {
     #if DEBUG
       didYieldComponent = true
@@ -184,19 +184,19 @@ internal struct _PathParserState {
   ///   We yield the potential drive as an ordinary component (or pop it, if the popcount on its RHS is > 0),
   ///   and merge the remaining RHS and LHS popcounts so we can continue parsing.
   ///
-  @usableFromInline
+  
   internal struct DeferredDrive {
 
-    @usableFromInline
+    
     internal var stashedPopCount: UInt
 
-    @usableFromInline
+    
     internal var bytes: (UInt8, UInt8)
 
-    @usableFromInline
+    
     internal var isFirstComponentOfInputString: Bool
 
-    @inlinable
+    
     internal init(stashedPopCount: UInt, isFirstComponentOfInputString: Bool, bytes: (UInt8, UInt8)) {
       self.stashedPopCount = stashedPopCount
       self.bytes = bytes
@@ -210,7 +210,7 @@ extension _PathParser {
   /// If a potential Windows drive letter has been deferred, reject it and merge its popcount
   /// with the parser's current popcount.
   ///
-  @inlinable
+  
   internal mutating func parser_rejectDeferredDriveAndRestorePopcount(_ state: inout _PathParserState) {
 
     guard var rejectedDrive = state.deferredDrive else {
@@ -230,7 +230,7 @@ extension _PathParser {
   /// If a potential Windows drive letter has been deferred, confirm that it is indeed a drive.
   /// This can only happen as the final step before finishing parsing.
   ///
-  @inlinable
+  
   internal mutating func parser_confirmDeferredDriveAndEndParsing(_ state: _PathParserState) {
 
     guard let confirmedDrive = state.deferredDrive else {
@@ -282,7 +282,7 @@ extension _PathParser {
   ///     In both cases the path parser only sees the string "/hello" as its input, so this behavior
   ///     must be decided by the URL parser.
   ///
-  @inlinable
+  
   internal mutating func parsePathComponents(
     pathString input: InputString,
     schemeKind: WebURL.SchemeKind,
@@ -417,7 +417,7 @@ extension _PathParser {
   /// - returns: Whether the path has been finalized. If `true`, the overall path is complete and the parser should
   ///            not attempt to consume any components from the base URL.
   ///
-  @inlinable
+  
   internal mutating func parser_finalizeFilePath(
     baseURL: WebURL?, state: inout _PathParserState,
     inputIsAbsolute: Bool, absolutePathsCopyWindowsDriveFromBase: Bool
@@ -448,7 +448,7 @@ extension _PathParser {
 
   /// Consumes path components from the base URL, continuing from the state calculated by `parsePathComponents`.
   ///
-  @inlinable
+  
   internal mutating func parseBasePathComponents(_ baseURL: WebURL, state: _PathParserState) {
 
     var state = state
@@ -533,28 +533,28 @@ extension _PathParser {
 /// Assuming the path string is able to be written in the measured capacity,
 /// the other metrics may also be assumed to be accurate.
 ///
-@usableFromInline
+
 internal struct PathMetrics {
 
   /// The size of the allocation required to write the URL string.
   ///
-  @usableFromInline
+  
   internal private(set) var requiredCapacity: UInt
 
   /// The length of the first path component, in bytes, including its leading "/".
   ///
-  @usableFromInline
+  
   internal private(set) var firstComponentLength: UInt
 
   /// Whether or not the path must be prefixed with a path sigil when it is written
   /// to a URL which does not have an authority sigil.
   ///
-  @usableFromInline
+  
   internal private(set) var requiresPathSigil: Bool
 
   /// Whether there is at least one component in the path which needs percent-encoding.
   ///
-  @usableFromInline
+  
   internal private(set) var needsPercentEncoding: Bool
 }
 
@@ -566,7 +566,7 @@ extension PathMetrics {
   /// The metrics may also contain information about simplification/normalization steps which can be skipped
   /// when writing the path-string.
   ///
-  @inlinable
+  
   internal init<UTF8Bytes>(
     parsing utf8: UTF8Bytes,
     schemeKind: WebURL.SchemeKind,
@@ -589,22 +589,22 @@ extension PathMetrics {
     self = parser.metrics
   }
 
-  @usableFromInline
+  
   internal struct _Parser<UTF8Bytes>: _PathParser
   where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
 
-    @usableFromInline
+    
     internal typealias InputString = UTF8Bytes
 
-    @usableFromInline
+    
     internal var metrics: PathMetrics
 
-    @inlinable
+    
     internal init(_emptyMetrics: PathMetrics) {
       self.metrics = _emptyMetrics
     }
 
-    @inlinable
+    
     internal mutating func visitInputPathComponent(_ pathComponent: InputString.SubSequence) {
       let (encodedLength, needsEncoding) = pathComponent.lazy.percentEncoded(using: .pathSet).unsafeEncodedLength
       metrics.needsPercentEncoding = metrics.needsPercentEncoding || needsEncoding
@@ -612,7 +612,7 @@ extension PathMetrics {
       metrics.requiredCapacity &+= metrics.firstComponentLength
     }
 
-    @inlinable
+    
     internal mutating func visitDeferredDriveLetter(_ pathComponent: (UInt8, UInt8), isConfirmedDriveLetter: Bool) {
       // We know that this was a Windows drive candidate, so
       // the first byte is an ASCII alpha, and the second is ":" or "|". Neither are percent-encoded.
@@ -625,19 +625,19 @@ extension PathMetrics {
       metrics.requiredCapacity &+= metrics.firstComponentLength
     }
 
-    @inlinable
+    
     internal mutating func visitEmptyPathComponent() {
       metrics.requiredCapacity &+= 1
       metrics.firstComponentLength = 1
     }
 
-    @inlinable
+    
     internal mutating func visitBasePathComponent(_ pathComponent: WebURL.UTF8View.SubSequence) {
       metrics.firstComponentLength = 1 /* "/" */ &+ UInt(bitPattern: pathComponent.count)
       metrics.requiredCapacity &+= metrics.firstComponentLength
     }
 
-    @inlinable
+    
     internal mutating func determineIfPathSigilRequired(hasAuthority: Bool) {
       metrics.requiresPathSigil = !hasAuthority && metrics.firstComponentLength == 1 && metrics.requiredCapacity > 1
     }
@@ -654,7 +654,7 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
   ///
   /// - returns: The number of bytes written. This will be equal to `self.count`.
   ///
-  @inlinable
+  
   internal func writeNormalizedPath<UTF8Bytes>(
     parsing utf8: UTF8Bytes,
     schemeKind: WebURL.SchemeKind,
@@ -673,30 +673,30 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
   /// A path parser which writes a properly percent-encoded, normalized URL path string
   /// in to a correctly-sized, uninitialized buffer. Use `PathMetrics` to calculate the buffer's required size.
   ///
-  @usableFromInline
+  
   internal struct _PathWriter<UTF8Bytes>: _PathParser
   where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
 
-    @usableFromInline
+    
     internal typealias InputString = UTF8Bytes
 
-    @usableFromInline
+    
     internal let buffer: UnsafeMutableBufferPointer<UInt8>
 
-    @usableFromInline
+    
     internal private(set) var front: UInt
 
-    @usableFromInline
+    
     internal let needsEscaping: Bool
 
-    @inlinable
+    
     internal init(_doNotUse buffer: UnsafeMutableBufferPointer<UInt8>, front: UInt, needsPercentEncoding: Bool) {
       self.buffer = buffer
       self.front = front
       self.needsEscaping = needsPercentEncoding
     }
 
-    @inlinable
+    
     internal static func writePath(
       to buffer: UnsafeMutableBufferPointer<UInt8>,
       pathString input: UTF8Bytes,
@@ -721,7 +721,7 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
       return buffer.count
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal mutating func prependSlash() {
       precondition(front >= 1)
       front &-= 1
@@ -729,7 +729,7 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
         .initialize(to: ASCII.forwardSlash.codePoint)
     }
 
-    @inlinable
+    
     internal mutating func prependEscapedPathComponent(_ pathComponent: UTF8Bytes.SubSequence) {
       for byte in pathComponent.lazy.percentEncoded(using: .pathSet).reversed() {
         precondition(front > 1)
@@ -739,7 +739,7 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
       prependSlash()
     }
 
-    @inlinable
+    
     internal mutating func visitInputPathComponent(_ pathComponent: UTF8Bytes.SubSequence) {
 
       guard !pathComponent.isEmpty else {
@@ -776,7 +776,7 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
       prependSlash()
     }
 
-    @inlinable
+    
     internal mutating func visitDeferredDriveLetter(_ pathComponent: (UInt8, UInt8), isConfirmedDriveLetter: Bool) {
       // We know that this was a Windows drive candidate, so
       // the first byte is an ASCII alpha, and the second is ":" or "|". Neither are percent-encoded.
@@ -794,12 +794,12 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
       prependSlash()
     }
 
-    @inlinable
+    
     internal mutating func visitEmptyPathComponent() {
       prependSlash()
     }
 
-    @inlinable
+    
     internal mutating func visitBasePathComponent(_ pathComponent: WebURL.UTF8View.SubSequence) {
       let count = pathComponent.count
       precondition(front > count && count >= 0)
@@ -823,17 +823,17 @@ extension UnsafeMutableBufferPointer where Element == UInt8 {
 ///
 /// This type must not be initialized directly. To validate a path string, use the static `.validate` method.
 ///
-@usableFromInline
+
 internal struct PathStringValidator<UTF8Bytes, Callback>: _PathParser
 where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, Callback: URLParserCallback {
 
-  @usableFromInline
+  
   internal let path: UTF8Bytes
 
-  @usableFromInline
+  
   internal let callback: UnsafeMutablePointer<Callback>
 
-  @inlinable
+  
   internal init(_doNotUse path: UTF8Bytes, callback: UnsafeMutablePointer<Callback>) {
     self.path = path
     self.callback = callback
@@ -844,7 +844,7 @@ where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, Callback: 
   /// See the URL standard's "path state" or the type-level documentation for `PathStringValidator`
   /// for more information.
   ///
-  @inlinable
+  
   internal static func validate(
     pathString input: UTF8Bytes,
     schemeKind: WebURL.SchemeKind,
@@ -861,32 +861,32 @@ where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, Callback: 
       absolutePathsCopyWindowsDriveFromBase: false)
   }
 
-  @usableFromInline
+  
   internal typealias InputString = UTF8Bytes
 
-  @usableFromInline
+  
   internal mutating func visitInputPathComponent(_ pathComponent: UTF8Bytes.SubSequence) {
     _validateURLCodePointsAndPercentEncoding(utf8: pathComponent, callback: &callback.pointee)
   }
 
-  @usableFromInline
+  
   internal mutating func visitDeferredDriveLetter(_ pathComponent: (UInt8, UInt8), isConfirmedDriveLetter: Bool) {
     withUnsafeBufferPointerToElements(tuple: pathComponent) {
       _validateURLCodePointsAndPercentEncoding(utf8: $0, callback: &callback.pointee)
     }
   }
 
-  @usableFromInline
+  
   internal mutating func visitEmptyPathComponent() {
     // Nothing to do.
   }
 
-  @usableFromInline
+  
   internal mutating func visitBasePathComponent(_ pathComponent: WebURL.UTF8View.SubSequence) {
     assertionFailure("Should never be invoked without a base URL")
   }
 
-  @usableFromInline
+  
   internal mutating func visitValidationError(_ error: ValidationError) {
     callback.pointee.validationError(error)
   }
@@ -900,14 +900,14 @@ where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, Callback: 
 
 /// A namespace for functions relating to parsing of path components.
 ///
-@usableFromInline
+
 internal enum PathComponentParser<T> {}
 
 extension PathComponentParser where T == Never {
 
   /// Whether the given UTF-8 code-unit is a path separator character for the given `scheme`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static func isPathSeparator(_ codeUnit: UInt8, scheme: WebURL.SchemeKind) -> Bool {
     codeUnit == ASCII.forwardSlash.codePoint || (scheme.isSpecial && codeUnit == ASCII.backslash.codePoint)
   }
@@ -922,7 +922,7 @@ extension PathComponentParser where T: Collection, T.Element == UInt8 {
   ///
   /// https://url.spec.whatwg.org/#url-miscellaneous
   ///
-  @inlinable
+  
   internal static func parseWindowsDriveLetter(_ bytes: T) -> (UInt8, UInt8)? {
     var it = bytes.makeIterator()
     guard let byte0 = it.next(), ASCII(byte0)?.isAlpha == true else { return nil }
@@ -938,7 +938,7 @@ extension PathComponentParser where T: Collection, T.Element == UInt8 {
   ///
   /// https://url.spec.whatwg.org/#url-miscellaneous
   ///
-  @inlinable
+  
   internal static func isWindowsDriveLetter(_ bytes: T) -> Bool {
     parseWindowsDriveLetter(bytes) != nil
   }
@@ -947,7 +947,7 @@ extension PathComponentParser where T: Collection, T.Element == UInt8 {
   ///
   /// https://url.spec.whatwg.org/#url-miscellaneous
   ///
-  @inlinable
+  
   internal static func isNormalizedWindowsDriveLetter(_ bytes: T) -> Bool {
     if let drive = parseWindowsDriveLetter(bytes), drive.1 == ASCII.colon.codePoint {
       return true
@@ -963,7 +963,7 @@ extension PathComponentParser where T: Collection, T.Element == UInt8 {
   ///
   /// https://url.spec.whatwg.org/#url-miscellaneous
   ///
-  @inlinable
+  
   internal static func hasWindowsDriveLetterPrefix(_ bytes: T) -> Bool {
     var i = bytes.startIndex
     guard i < bytes.endIndex else { return false }
@@ -984,7 +984,7 @@ extension PathComponentParser where T: Collection, T.Element == UInt8 {
 
 // Dot components.
 
-@usableFromInline
+
 internal enum DotPathComponent {
   case singleDot
   case doubleDot
@@ -992,7 +992,7 @@ internal enum DotPathComponent {
 
 extension PathComponentParser where T: Collection, T.Element == UInt8 {
 
-  @inlinable
+  
   internal static func _checkForDotOrCaseInsensitivePercentEncodedDot2(in iterator: inout T.Iterator) -> Bool? {
     guard let byte0 = iterator.next() else { return nil }
     // The most likely spelling is a plain '.'
@@ -1018,7 +1018,7 @@ extension PathComponentParser where T: Collection, T.Element == UInt8 {
   ///
   /// For example, "." and "%2e" return `.singleDot`. "..", ".%2E", and "%2e%2E" return `.doubleDot`.
   ///
-  @inlinable
+  
   internal static func parseDotPathComponent(_ bytes: T) -> DotPathComponent? {
     var iter = bytes.makeIterator()
     guard _checkForDotOrCaseInsensitivePercentEncodedDot2(in: &iter) == true else { return nil }
@@ -1035,7 +1035,7 @@ extension PathComponentParser where T: Collection, T.Element == UInt8 {
   /// Returns `true` if the given normalized path requires a path sigil
   /// when written to a URL that does not have an authority sigil.
   ///
-  @inlinable
+  
   internal static func doesNormalizedPathRequirePathSigil(_ path: T) -> Bool {
     var iter = path.makeIterator()
     guard iter.next() == ASCII.forwardSlash.codePoint, iter.next() == ASCII.forwardSlash.codePoint else {

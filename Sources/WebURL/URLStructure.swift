@@ -14,7 +14,7 @@
 
 /// A marker which identifies the URL component immediately following the scheme.
 ///
-@usableFromInline
+
 internal enum Sigil {
   case authority
   case path
@@ -31,7 +31,7 @@ internal enum Sigil {
 /// As well as their locations, this object contains information about the contents of some components -
 /// for example, the kind of host, and the length of the first path component.
 ///
-@usableFromInline
+
 internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & UnsignedInteger {
 
   // Main component lengths.
@@ -42,7 +42,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// - Must be greater than 1. Every URL must have a non-empty scheme.
   ///
-  @usableFromInline
+  
   internal var schemeLength: SizeType
 
   /// The length of the username component, not including any leading or trailing delimiters.
@@ -56,7 +56,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   /// - If at least one of `usernameLength` or `passwordLength` are non-zero, the URL has credentials,
   ///   and there must be a delimiter between them and the hostname (which must be present and non-empty).
   ///
-  @usableFromInline
+  
   internal var usernameLength: SizeType
 
   /// The length of the password component, including leading `:`.
@@ -74,7 +74,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   /// - If at least one of `usernameLength` or `passwordLength` are non-zero, the URL has credentials,
   ///   and there must be a delimiter between them and the hostname (which must be present and non-empty).
   ///
-  @usableFromInline
+  
   internal var passwordLength: SizeType
 
   /// The length of the hostname component, not including any leading or trailing delimiters.
@@ -85,7 +85,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// - If the URL does not have an authority sigil, this component cannot be present.
   ///
-  @usableFromInline
+  
   internal var hostnameLength: SizeType
 
   /// The length of the port, including leading `:`.
@@ -99,7 +99,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   /// - This value must not be exactly 1, as that would mean a delimiter with no content.
   ///   The normalized form is for empty port numbers to be omitted, with no delimiter.
   ///
-  @usableFromInline
+  
   internal var portLength: SizeType
 
   /// The length of the path, including leading `/` if present.
@@ -110,7 +110,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// - The leading `/`, if present, is considered part of the path, not a delimiter.
   ///
-  @usableFromInline
+  
   internal var pathLength: SizeType
 
   /// The length of the query, including leading `?`.
@@ -119,7 +119,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// - If 0, no query is present.
   ///
-  @usableFromInline
+  
   internal var queryLength: SizeType
 
   /// The length of the fragment, including leading `#`.
@@ -128,7 +128,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// - If 0, no fragment is present.
   ///
-  @usableFromInline
+  
   internal var fragmentLength: SizeType
 
   // Flags and Sub-components.
@@ -137,12 +137,12 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// If 0, the path does not contain any components (i.e. the path is opaque or empty).
   ///
-  @usableFromInline
+  
   internal var firstPathComponentLength: SizeType
 
   /// See `.sigil` property
   ///
-  @usableFromInline
+  
   internal var __sigil: Optional<Sigil>
 
   /// A summary of this URL's `scheme`.
@@ -153,12 +153,12 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   /// While it is useful to quickly check if a URL is a file URL,
   /// two URLs with the same `schemeKind` _only_ have the same scheme **if they are both special**.
   ///
-  @usableFromInline
+  
   internal var schemeKind: WebURL.SchemeKind
 
   /// See `.hostKind` property
   ///
-  @usableFromInline
+  
   internal var __hostKind: Optional<WebURL.HostKind>
 
   /// Whether this URL has an opaque path.
@@ -169,7 +169,7 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// Examples of URLs with opaque paths are `mailto:bob@example.com` and `javascript:alert("hello")`.
   ///
-  @usableFromInline
+  
   internal var hasOpaquePath: Bool
 
   /// Whether this URL's query string is known to be `application/x-www-form-urlencoded`.
@@ -178,10 +178,10 @@ internal struct URLStructure<SizeType> where SizeType: FixedWidthInteger & Unsig
   ///
   /// - If `queryLength` is 0 or 1, this flag must be set.
   ///
-  @usableFromInline
+  
   internal var queryIsKnownFormEncoded: Bool
 
-  @inlinable
+  
   internal init(
     schemeLength: SizeType,
     usernameLength: SizeType,
@@ -237,7 +237,7 @@ extension URLStructure {
   ///
   ///   The URL has no authority, and a path/query/fragment follows the sigil.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal var sigil: Optional<Sigil> {
     get {
       guard let offset = MemoryLayout.offset(of: \Self.__sigil) else { return __sigil }
@@ -253,7 +253,7 @@ extension URLStructure {
   /// Note that `HostKind` only distinguishes the _kind_ of host this URL has.
   /// Two URLs with the same `hostKind` do not necessarily have the same host.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal var hostKind: Optional<WebURL.HostKind> {
     get {
       guard let offset = MemoryLayout.offset(of: \Self.__hostKind) else { return __hostKind }
@@ -284,7 +284,7 @@ extension URLStructure {
   ///
   /// If `false`, no authority components may be present.
   ///
-  @inlinable
+  
   internal var hasAuthority: Bool {
     if case .authority = sigil {
       return true
@@ -295,21 +295,21 @@ extension URLStructure {
 
   /// Whether this URL's path requires a path sigil when no authority is present.
   ///
-  @inlinable
+  
   internal var pathRequiresSigil: Bool {
     firstPathComponentLength == 1 && pathLength > 1
   }
 
   /// Whether this URL contains an '@' delimiter between the end of the credentials and start of the hostname.
   ///
-  @inlinable
+  
   internal var hasCredentialSeparator: Bool {
     usernameLength != 0 || passwordLength != 0
   }
 
   /// Whether this URL has a username, password, or port number.
   ///
-  @inlinable
+  
   internal var hasCredentialsOrPort: Bool {
     usernameLength != 0 || passwordLength != 0 || portLength != 0
   }
@@ -322,7 +322,7 @@ extension URLStructure {
   ///
   /// https://url.spec.whatwg.org/#url-miscellaneous
   ///
-  @inlinable
+  
   internal var cannotHaveCredentialsOrPort: Bool {
     hostnameLength == 0 || schemeKind == .file
   }
@@ -343,7 +343,7 @@ extension URLStructure {
   /// ^
   /// ```
   ///
-  @inlinable
+  
   internal var schemeStart: SizeType {
     0
   }
@@ -355,7 +355,7 @@ extension URLStructure {
   ///      ^
   /// ```
   ///
-  @inlinable
+  
   internal var schemeEnd: SizeType {
     schemeStart &+ schemeLength
   }
@@ -381,7 +381,7 @@ extension URLStructure {
   ///        ^
   /// ```
   ///
-  @inlinable
+  
   internal var afterSigil: SizeType {
     switch sigil {
     case .none: return schemeEnd
@@ -399,7 +399,7 @@ extension URLStructure {
   ///        ^
   /// ```
   ///
-  @inlinable
+  
   internal var usernameStart: SizeType {
     afterSigil
   }
@@ -412,7 +412,7 @@ extension URLStructure {
   ///            ^
   /// ```
   ///
-  @inlinable
+  
   internal var passwordStart: SizeType {
     usernameStart &+ usernameLength
   }
@@ -424,7 +424,7 @@ extension URLStructure {
   ///                  ^
   /// ```
   ///
-  @inlinable
+  
   internal var hostnameStart: SizeType {
     passwordStart &+ passwordLength &+ (hasCredentialSeparator ? 1 : 0) /* @ */
   }
@@ -437,7 +437,7 @@ extension URLStructure {
   ///               ^
   /// ```
   ///
-  @inlinable
+  
   internal var portStart: SizeType {
     hostnameStart &+ hostnameLength
   }
@@ -460,7 +460,7 @@ extension URLStructure {
   ///        ^
   /// ```
   ///
-  @inlinable
+  
   internal var pathStart: SizeType {
     hasAuthority ? portStart &+ portLength : afterSigil
   }
@@ -474,7 +474,7 @@ extension URLStructure {
   ///                    ^
   /// ```
   ///
-  @inlinable
+  
   internal var queryStart: SizeType {
     pathStart &+ pathLength
   }
@@ -488,7 +488,7 @@ extension URLStructure {
   ///                          ^
   /// ```
   ///
-  @inlinable
+  
   internal var fragmentStart: SizeType {
     queryStart &+ queryLength
   }
@@ -500,7 +500,7 @@ extension URLStructure {
   /// If this URL does not have a sigil, this property returns an empty range
   /// at the location where the sigil _would_ go.
   ///
-  @inlinable
+  
   internal var rangeForReplacingSigil: Range<SizeType> {
     Range(uncheckedBounds: (schemeEnd, afterSigil))
   }
@@ -517,7 +517,7 @@ extension URLStructure {
   ///              so as not to produce a non-normalized URL string.
   ///              Modifying one component may also require modifying other components.
   ///
-  @inlinable
+  
   internal func rangeForReplacingCodeUnits(of component: WebURL.Component) -> Range<SizeType> {
 
     checkInvariants()
@@ -551,7 +551,7 @@ extension URLStructure {
   /// The returned range may include some leading or trailing delimiters,
   /// depending on the component.
   ///
-  @inlinable
+  
   internal func range(of component: WebURL.Component) -> Range<SizeType>? {
 
     let range = rangeForReplacingCodeUnits(of: component)
@@ -583,7 +583,7 @@ extension URLStructure {
   /// If the new integer type is not capable of exactly representing `other`,
   /// the initializer fails and returns `nil`.
   ///
-  @inlinable
+  
   internal init?<OtherSize>(converting other: URLStructure<OtherSize>) {
 
     if let sameType = other as? Self {
@@ -638,7 +638,7 @@ extension URLStructure {
   /// This is useful for testing idempotence - re-parsing a normalized URL string should always
   /// produce the same structure.
   ///
-  @usableFromInline
+  
   internal func describesSameStructure(as other: Self) -> Bool {
     schemeLength == other.schemeLength && usernameLength == other.usernameLength
       && passwordLength == other.passwordLength && hostnameLength == other.hostnameLength
@@ -657,7 +657,7 @@ extension URLStructure {
   ///
   #if DEBUG
 
-    @usableFromInline
+    
     internal func checkInvariants() {
 
       // Invalid lengths.
@@ -745,7 +745,7 @@ extension URLStructure {
 
   #else
 
-    @inlinable @inline(__always)
+     @inline(__always)
     func checkInvariants() {}
 
   #endif
@@ -761,7 +761,7 @@ extension Sigil {
 
   /// The number of bytes required to write the sigil's code-units.
   ///
-  @inlinable
+  
   internal var length: URLStorage.SizeType {
     return 2
   }
@@ -770,7 +770,7 @@ extension Sigil {
   ///
   /// - returns: The actual number of bytes written (always 2, unless the buffer is `nil`).
   ///
-  @inlinable
+  
   internal static func unsafeWrite(_ sigil: Sigil) -> (_ buffer: inout UnsafeMutableBufferPointer<UInt8>) -> Int {
     switch sigil {
     case .authority:

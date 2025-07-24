@@ -16,7 +16,6 @@ extension UInt64 {
 
   /// Creates an 8-byte integer, each of which is equal to the given byte.
   ///
-  @inlinable @inline(__always)
   internal init(repeatingByte byte: UInt8) {
     self = 0
     withUnsafeMutableBytes(of: &self) {
@@ -44,13 +43,13 @@ extension UnsafeBoundsCheckedBufferPointer where Element == UInt8 {
   /// > The reason it lives on `UnsafeBoundsCheckedBufferPointer` is because unsigned indexes allow for
   /// > better performance and code-size.
   ///
-  @inlinable @inline(__always)  // mask must be constant-folded.
+   @inline(__always)  // mask must be constant-folded.
   internal func uncheckedFastContains(_ element: UInt8) -> Bool {
     let mask = UInt64(repeatingByte: element)
     return _uncheckedFastContains(element: element, mask: mask)
   }
 
-  @inlinable
+  
   internal func _uncheckedFastContains(element: UInt8, mask: UInt64) -> Bool {
     var i = startIndex
     while distance(from: i, to: endIndex) >= 8 {
@@ -88,7 +87,7 @@ extension UnsafeBoundsCheckedBufferPointer where Element == UInt8 {
   /// > The reason it lives on `UnsafeBoundsCheckedBufferPointer` is because unsigned indexes allow for
   /// > better performance and code-size.
   ///
-  @inlinable
+  
   internal func uncheckedFastContainsTabOrCROrLF() -> Bool {
     var i = startIndex
     while distance(from: i, to: endIndex) >= 8 {

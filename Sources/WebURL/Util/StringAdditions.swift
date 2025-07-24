@@ -23,7 +23,7 @@ extension String {
   ///
   /// On percent-encoding/decoding benchmarks, this can improve performance by 60-75% (i.e. taking about _one quarter_ of the time).
   ///
-  @inlinable
+  
   internal init<C>(discontiguousUTF8 utf8: C) where C: Collection, C.Element == UInt8 {
 
     // We don't care if this overflows; it is just used to size the allocation.
@@ -46,7 +46,7 @@ extension String {
     }
   }
 
-  @inlinable
+  
   internal init(
     _unsafeUninitializedCapacity capacity: Int,
     initializingUTF8With initializer: (UnsafeMutableBufferPointer<UInt8>) -> Int
@@ -119,7 +119,7 @@ extension StringProtocol {
   /// - If this is already a native String/Substring, its contiguous storage will be used directly.
   /// - Otherwise, it will be copied to contiguous storage.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func _withContiguousUTF8<Result>(_ body: (UnsafeBufferPointer<UInt8>) throws -> Result) rethrows -> Result {
     if let resultWithExistingStorage = try utf8.withContiguousStorageIfAvailable(body) {
       return resultWithExistingStorage
@@ -137,7 +137,7 @@ extension Optional where Wrapped: StringProtocol {
   /// - If this is already a native String/Substring, its contiguous storage will be used directly.
   /// - Otherwise, it will be copied to contiguous storage.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func _withContiguousUTF8<Result>(_ body: (UnsafeBufferPointer<UInt8>?) throws -> Result) rethrows -> Result {
     switch self {
     case .some(let string): return try string._withContiguousUTF8(body)

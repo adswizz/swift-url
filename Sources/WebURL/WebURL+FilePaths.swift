@@ -86,16 +86,16 @@
 ///
 public struct FilePathFormat: Equatable, Hashable, CustomStringConvertible {
 
-  @usableFromInline
+  
   internal enum _Format {
     case posix
     case windows
   }
 
-  @usableFromInline
+  
   internal var _fmt: _Format
 
-  @inlinable
+  
   internal init(_ _fmt: _Format) {
     self._fmt = _fmt
   }
@@ -140,7 +140,7 @@ public struct FilePathFormat: Equatable, Hashable, CustomStringConvertible {
   ///
   /// [POSIX-4-13]: https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html#tag_04_13
   ///
-  @inlinable
+  
   public static var posix: FilePathFormat {
     FilePathFormat(.posix)
   }
@@ -291,7 +291,7 @@ public struct FilePathFormat: Equatable, Hashable, CustomStringConvertible {
   /// [MS-UNCSPEC]: https://web.archive.org/web/20210708165404/https://docs.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/62e862f4-2a51-452e-8eeb-dc4ff5ee33cc
   /// [WTF-8]: https://simonsapin.github.io/wtf-8/
   ///
-  @inlinable
+  
   public static var windows: FilePathFormat {
     FilePathFormat(.windows)
   }
@@ -300,7 +300,7 @@ public struct FilePathFormat: Equatable, Hashable, CustomStringConvertible {
   ///
   /// If building for a Windows platform, this returns ``windows``. Otherwise, it returns ``posix``.
   ///
-  @inlinable
+  
   public static var native: FilePathFormat {
     #if os(Windows)
       return .windows
@@ -490,7 +490,7 @@ extension WebURL {
   ///
   /// - throws: ``URLFromFilePathError``
   ///
-  @inlinable
+  
   public static func fromBinaryFilePath<Bytes>(
     _ path: Bytes, format: FilePathFormat = .native
   ) throws -> WebURL where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
@@ -522,7 +522,7 @@ extension WebURL {
 ///
 public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConvertible {
 
-  @usableFromInline
+  
   internal enum _Err {
     case emptyInput
     case nullBytes
@@ -534,16 +534,16 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
     case transcodingFailure
   }
 
-  @usableFromInline
+  
   internal var _err: _Err
 
-  @inlinable init(_ _err: _Err) {
+   init(_ _err: _Err) {
     self._err = _err
   }
 
   /// The file path is empty.
   ///
-  @inlinable
+  
   public static var emptyInput: URLFromFilePathError {
     URLFromFilePathError(.emptyInput)
   }
@@ -565,7 +565,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   /// }
   /// ```
   ///
-  @inlinable
+  
   public static var nullBytes: URLFromFilePathError {
     URLFromFilePathError(.nullBytes)
   }
@@ -600,7 +600,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   /// // ✅ "file:///private/tmp/file.txt"
   /// ```
   ///
-  @inlinable
+  
   public static var relativePath: URLFromFilePathError {
     URLFromFilePathError(.relativePath)
   }
@@ -647,7 +647,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   /// // ✅
   /// ```
   ///
-  @inlinable
+  
   public static var upwardsTraversal: URLFromFilePathError {
     URLFromFilePathError(.upwardsTraversal)
   }
@@ -659,7 +659,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   ///
   /// [URL-FHCP]: https://url.spec.whatwg.org/#forbidden-host-code-point
   ///
-  @inlinable
+  
   public static var invalidHostname: URLFromFilePathError {
     URLFromFilePathError(.invalidHostname)
   }
@@ -674,7 +674,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   /// - `\\?\C:` (no trailing slash after device name)
   /// - `\\?\UNC` (no trailing slash after device name)
   ///
-  @inlinable
+  
   public static var invalidPath: URLFromFilePathError {
     URLFromFilePathError(.invalidPath)
   }
@@ -691,7 +691,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   /// - `\\?\C:\Users\` ✅
   /// - `\\?\UNC\someserver.com\someshare\files\spreadsheet.xlsx` ✅
   ///
-  @inlinable
+  
   public static var unsupportedWin32NamespacedPath: URLFromFilePathError {
     URLFromFilePathError(.unsupportedWin32NamespacedPath)
   }
@@ -710,7 +710,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   ///
   /// There is, unfortunately, no good answer to this.
   ///
-  @inlinable
+  
   public static var transcodingFailure: URLFromFilePathError {
     URLFromFilePathError(.transcodingFailure)
   }
@@ -729,7 +729,7 @@ public struct URLFromFilePathError: Error, Equatable, Hashable, CustomStringConv
   }
 }
 
-@inlinable
+
 internal func _urlFromBinaryFilePath_impl<Bytes>(
   _ path: Bytes, format: FilePathFormat
 ) -> Result<WebURL, URLFromFilePathError> where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
@@ -743,7 +743,7 @@ internal func _urlFromBinaryFilePath_impl<Bytes>(
 ///
 /// The bytes must be in a 'filesystem-safe' encoding, but are otherwise just opaque bytes.
 ///
-@inlinable @inline(never)
+ @inline(never)
 internal func _urlFromFilePath_posix<Bytes>(
   _ path: Bytes
 ) -> Result<WebURL, URLFromFilePathError> where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
@@ -785,7 +785,7 @@ internal func _urlFromFilePath_posix<Bytes>(
 ///
 /// The bytes must be some kind of extended ASCII (either UTF-8 or any ANSI codepage). If a UNC server name is included, it must be UTF-8.
 ///
-@inlinable @inline(never)
+ @inline(never)
 internal func _urlFromFilePath_windows<Bytes>(
   _ path: Bytes
 ) -> Result<WebURL, URLFromFilePathError> where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
@@ -838,7 +838,7 @@ internal func _urlFromFilePath_windows<Bytes>(
   return _urlFromFilePath_windows_UNC(pathWithoutLeadingSeparators, trimComponents: true)
 }
 
-@inlinable @inline(never)
+ @inline(never)
 internal func _urlFromFilePath_windows_DOS<Bytes>(
   _ path: Bytes, trimComponents: Bool
 ) -> Result<WebURL, URLFromFilePathError> where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
@@ -872,7 +872,7 @@ internal func _urlFromFilePath_windows_DOS<Bytes>(
   return .success(fileURL)
 }
 
-@inlinable @inline(never)
+ @inline(never)
 internal func _urlFromFilePath_windows_UNC<Bytes>(
   _ path: Bytes, trimComponents: Bool
 ) -> Result<WebURL, URLFromFilePathError> where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
@@ -1025,7 +1025,7 @@ extension WebURL {
   ///
   /// - throws: ``FilePathFromURLError``
   ///
-  @inlinable
+  
   public static func binaryFilePath(
     from url: WebURL, format: FilePathFormat = .native, nullTerminated: Bool
   ) throws -> [UInt8] {
@@ -1058,7 +1058,7 @@ extension WebURL {
 ///
 public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConvertible {
 
-  @usableFromInline
+  
   internal enum _Err {
     case notAFileURL
     case encodedPathSeparator
@@ -1069,17 +1069,17 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
     case transcodingFailure
   }
 
-  @usableFromInline
+  
   internal var _err: _Err
 
-  @inlinable
+  
   internal init(_ _err: _Err) {
     self._err = _err
   }
 
   /// The URL is not a `file:` URL.
   ///
-  @inlinable
+  
   public static var notAFileURL: FilePathFromURLError {
     FilePathFromURLError(.notAFileURL)
   }
@@ -1102,7 +1102,7 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
   /// The path separators are defined by the ``FilePathFormat``. For POSIX paths, "%2F" (forward-slash) is prohibited,
   /// and for Windows, both "%2F" and "%5C" (backwards-slash) are prohibited, as both are accepted as path separators.
   ///
-  @inlinable
+  
   public static var encodedPathSeparator: FilePathFromURLError {
     FilePathFromURLError(.encodedPathSeparator)
   }
@@ -1126,7 +1126,7 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
   /// as accessing a PDF file, but if it travels through a C interface, the path may be truncated and
   /// the operating system would read a DOC file. Attackers can use this to bypass validation routines.
   ///
-  @inlinable
+  
   public static var encodedNullBytes: FilePathFromURLError {
     FilePathFromURLError(.encodedNullBytes)
   }
@@ -1157,7 +1157,7 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
   ///
   /// If you have reason to ignore a file's hostname, set the URL's ``WebURL/hostname`` property to the empty string.
   ///
-  @inlinable
+  
   public static var unsupportedNonLocalFile: FilePathFromURLError {
     FilePathFromURLError(.unsupportedNonLocalFile)
   }
@@ -1168,7 +1168,7 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
   /// as referring to a local device (e.g. `\\.\COM1`). These are not files, and creating such paths
   /// is prohibited by the ``FilePathFormat``.
   ///
-  @inlinable
+  
   public static var unsupportedHostname: FilePathFromURLError {
     FilePathFromURLError(.unsupportedHostname)
   }
@@ -1200,7 +1200,7 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
   /// The ``FilePathFormat/windows`` documentation includes more information and resources
   /// about the various kinds of relative paths on Windows.
   ///
-  @inlinable
+  
   public static var windowsPathIsNotFullyQualified: FilePathFromURLError {
     FilePathFromURLError(.windowsPathIsNotFullyQualified)
   }
@@ -1227,7 +1227,7 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
   /// > Make sure to pay special attention to any code-points which map to path separators or periods
   /// > (for ".." components).
   ///
-  @inlinable
+  
   public static var transcodingFailure: FilePathFromURLError {
     FilePathFromURLError(.transcodingFailure)
   }
@@ -1249,7 +1249,7 @@ public struct FilePathFromURLError: Error, Equatable, Hashable, CustomStringConv
 ///
 /// The result is a string of opaque bytes, reflecting the bytes encoded in the URL. The returned bytes are not null-terminated.
 ///
-@usableFromInline
+
 internal func _filePathFromURL_posix(
   _ url: WebURL, nullTerminated: Bool
 ) -> Result<ContiguousArray<UInt8>, FilePathFromURLError> {
@@ -1310,7 +1310,7 @@ internal func _filePathFromURL_posix(
 /// It is more reasonable to assume that Windows paths will be UTF-8 encoded, although that may not always be the case.
 /// The returned bytes are not null-terminated.
 ///
-@usableFromInline
+
 internal func _filePathFromURL_windows(
   _ url: WebURL, nullTerminated: Bool
 ) -> Result<ContiguousArray<UInt8>, FilePathFromURLError> {
@@ -1419,7 +1419,7 @@ internal func _filePathFromURL_windows(
 
 /// The URL `file:///` - the simplest valid file URL, consisting of an empty hostname and a root path.
 ///
-@inlinable
+
 internal var _emptyFileURL: WebURL {
   WebURL(
     storage: URLStorage(
@@ -1443,14 +1443,14 @@ internal var _emptyFileURL: WebURL {
 /// Note that the colon character (`:`) is also included, so this encode-set is not appropriate for Windows drive letter components.
 /// Drive letters should not be percent-encoded.
 ///
-@usableFromInline
+
 internal struct WindowsPathEncodeSet: PercentEncodeSet {
 
-  @inlinable
+  
   internal init() {}
 
   // swift-format-ignore
-  @inlinable
+  
   internal func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
     // Encode:
     // - The `%` sign itself. Filesystem paths do not contain percent-encoding, and any character sequences which
@@ -1471,14 +1471,14 @@ internal struct WindowsPathEncodeSet: PercentEncodeSet {
 /// This set encodes ASCII codepoints which may occur in the path components of a POSIX-style path, but have special meaning in a URL string.
 /// The set includes the codepoints of the 'path' encode-set, as the components of POSIX paths are not trimmed.
 ///
-@usableFromInline
+
 internal struct POSIXPathEncodeSet: PercentEncodeSet {
 
-  @inlinable
+  
   internal init() {}
 
   // swift-format-ignore
-  @inlinable
+  
   internal func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
     // Encode:
     // - The '%' sign itself. Filesystem paths do not contain percent-encoding, and any character sequences which
@@ -1498,7 +1498,7 @@ internal struct POSIXPathEncodeSet: PercentEncodeSet {
 
 /// Whether the given code-unit, which is assumed to be in a Windows 'filesystem-safe' encoding, is considered a path separator on Windows.
 ///
-@inlinable
+
 internal func isWindowsFilePathSeparator(_ codeUnit: UInt8) -> Bool {
   ASCII(codeUnit) == .forwardSlash || ASCII(codeUnit) == .backslash
 }
@@ -1508,7 +1508,7 @@ extension Collection where Element == UInt8 {
   /// Whether this collection, when split by elements matching the given `isSeparator` closure, contains any segments
   /// that consist of the ASCII string ".." only ([0x2E, 0x2E]).
   ///
-  @inlinable
+  
   internal func containsLiteralDotDotComponent(isSeparator: (UInt8) -> Bool) -> Bool {
     (".." as StaticString).withUTF8Buffer { dotdot in
       var componentStart = startIndex
@@ -1530,7 +1530,7 @@ extension BidirectionalCollection where Self: MutableCollection, Self: RangeRepl
 
   /// Replaces runs of 2 or more ASCII forward slashes (0x2F) with a single forward slash, starting at the given index.
   ///
-  @inlinable
+  
   internal mutating func collapseForwardSlashes(from start: Index) {
     let end = collapseConsecutiveElements(from: start) { $0 == ASCII.forwardSlash.codePoint }
     removeSubrange(end...)
@@ -1539,7 +1539,7 @@ extension BidirectionalCollection where Self: MutableCollection, Self: RangeRepl
   /// Replaces runs of 2 or more Windows path separators with a single separator, starting at the given index.
   /// For each run of separators, the first separator is kept.
   ///
-  @inlinable
+  
   internal mutating func collapseWindowsPathSeparators(from start: Index) {
     let end = collapseConsecutiveElements(from: start) { isWindowsFilePathSeparator($0) }
     removeSubrange(end...)
@@ -1550,7 +1550,7 @@ extension BidirectionalCollection where Self: MutableCollection, Self: RangeRepl
   ///
   /// If the path is a UNC path, the first segment is interpreted as a UNC share name and is not trimmed.
   ///
-  @inlinable
+  
   internal mutating func trimPathSegmentsForWindows(from start: Index, isUNC: Bool) {
 
     var isFirstSegment = true

@@ -25,7 +25,7 @@ extension Collection {
   /// testTwo.firstConsecutiveElements { $0 == 2 } // [2, 2], at indices 1..<3
   /// ```
   ///
-  @inlinable
+  
   internal func firstConsecutiveElements(matching predicate: (Element) -> Bool) -> SubSequence? {
 
     var i = startIndex
@@ -69,7 +69,7 @@ extension MutableCollection {
   ///                  Upon returning, this value will be set to the position after
   ///                  the last modified element.
   ///
-  @inlinable
+  
   internal mutating func rebase(from source: Index, until limit: Index, to destination: inout Index) {
 
     guard
@@ -105,7 +105,7 @@ extension MutableCollection {
     formIndex(&destination, offsetBy: info.len)
   }
 
-  @inlinable
+  
   internal mutating func _rebase_slow(from source: Index, until limit: Index, to destination: inout Index) {
 
     precondition(limit >= source)
@@ -149,7 +149,7 @@ extension MutableCollection {
   ///            Elements in positions `returnValue..<endIndex` will have already been collapsed or copied to an earlier position in the collection,
   ///            and should be discarded or ignored.
   ///
-  @inlinable
+  
   internal mutating func collapseConsecutiveElements(
     from beginning: Index, matching predicate: (Element) -> Bool
   ) -> Index {
@@ -234,7 +234,7 @@ extension MutableCollection {
   /// - returns: The position after the final retained segment.
   ///            Elements in positions `(returned index)..<end` may be discarded.
   ///
-  @inlinable
+  
   internal mutating func trimSegments(
     from beginning: Index? = nil,
     to end: Index? = nil,

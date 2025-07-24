@@ -86,10 +86,10 @@ public protocol CodePointDatabase_Schema {
 
 extension CodePointDatabase_Schema {
 
-  @inlinable
+  
   public static var BMPIndexBits: Int { 6 }
 
-  @inlinable
+  
   public static func unicodeData(
     _ data: UnicodeData, at originalStart: UInt32, copyForStartingAt newStartPoint: UInt32
   ) -> UnicodeData {
@@ -139,13 +139,13 @@ public struct CodePointDatabase<Schema: CodePointDatabase_Schema> {
 
   public typealias SplitTable<CodePoint, Data> = (codepoints: [CodePoint], data: [Data])
 
-  @usableFromInline internal let _asciiData  : [Schema.ASCIIData.RawStorage]
-  @usableFromInline internal let _bmpData    : IndexedTable<BMPIndex, Schema.UnicodeData.RawStorage>
-  @usableFromInline internal let _nonbmpData : [SplitTable<UInt16, Schema.UnicodeData.RawStorage>]
+   internal let _asciiData  : [Schema.ASCIIData.RawStorage]
+   internal let _bmpData    : IndexedTable<BMPIndex, Schema.UnicodeData.RawStorage>
+   internal let _nonbmpData : [SplitTable<UInt16, Schema.UnicodeData.RawStorage>]
 
   /// Initializes a database from static data.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init(
     asciiData : [Schema.ASCIIData.RawStorage],
     bmpIndex  : [BMPIndex.IndexStorage],
@@ -168,10 +168,10 @@ public struct CodePointDatabase<Schema: CodePointDatabase_Schema> {
 
     public typealias IndexStorage = UInt16
 
-    @usableFromInline
+    
     internal typealias Column = UInt16
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static var ColumnBitsToIndex: Int { Schema.BMPIndexBits }
   }
 }
@@ -189,7 +189,7 @@ extension CodePointDatabase {
   /// This function does not perform any validation of data associated with code points,
   /// nor does it check that code-point tables are sorted (as they are expected to be).
   ///
-  @usableFromInline
+  
   internal func validateStructure() {
 
     // ASCII.
@@ -236,7 +236,7 @@ extension CodePointDatabase {
     case nonAscii(Schema.UnicodeData, startCodePoint: UInt32)
   }
 
-  @inlinable
+  
   public subscript(scalar: Unicode.Scalar) -> LookupResult {
     if scalar.isASCII {
       return .ascii(Schema.ASCIIData(storage: _asciiData.withUnsafeBufferPointer { buf in buf[Int(scalar.value)] }))
@@ -256,7 +256,7 @@ extension CodePointDatabase {
     }
   }
 
-  @inlinable
+  
   internal func _nonbmp_withIndexAndDataTable<T>(
     containing codePoint: UInt32,
     body: (
@@ -282,7 +282,7 @@ extension CodePointDatabase {
 
 extension CodePointDatabase.LookupResult where Schema.ASCIIData == Schema.UnicodeData {
 
-  @inlinable
+  
   public var value: Schema.ASCIIData {
     switch self {
     case .ascii(let v): return v
@@ -300,7 +300,7 @@ extension RandomAccessCollection {
   /// predicate, as if `x.partition(by: predicate)` had already
   /// been called.
   ///
-  @inlinable
+  
   internal func _codepointdatabase_partitionedIndex(where predicate: (Element) -> Bool) -> Index {
     var low = self.startIndex
     var high = self.endIndex

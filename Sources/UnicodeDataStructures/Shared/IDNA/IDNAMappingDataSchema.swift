@@ -33,7 +33,7 @@ extension IDNAMappingData {
     // 2 bytes: <status> and <replacement>
     public var storage: UInt16
 
-    @inlinable
+    
     public init(storage: UInt16) {
       self.storage = storage
     }
@@ -42,7 +42,7 @@ extension IDNAMappingData {
 
     /// The status of this ASCII code-point.
     ///
-    @inlinable
+    
     public var status: Status {
       Status(UInt8(truncatingIfNeeded: storage &>> 8))
     }
@@ -51,7 +51,7 @@ extension IDNAMappingData {
     ///
     /// This value is only specified if `isMapped` is `true`.
     ///
-    @inlinable
+    
     public var replacement: Unicode.Scalar {
       Unicode.Scalar(UInt8(truncatingIfNeeded: storage))
     }
@@ -60,7 +60,7 @@ extension IDNAMappingData {
     ///
     /// It is a tiny bit faster to query this property than to check the precise value of `.status`.
     ///
-    @inlinable
+    
     public var isMapped: Bool {
       storage >= 0x02_00
     }
@@ -72,7 +72,7 @@ extension IDNAMappingData {
       case disallowed_STD3_valid
       case mapped
 
-      @inlinable
+      
       internal init(_ integer: UInt8) {
         assert(integer <= 2)
         switch integer {
@@ -83,17 +83,17 @@ extension IDNAMappingData {
       }
     }
 
-    @inlinable
+    
     internal static var valid: Self {
       ASCIIData(storage: 0x00_00)
     }
 
-    @inlinable
+    
     internal static var disallowed_STD3_valid: Self {
       ASCIIData(storage: 0x01_00)
     }
 
-    @inlinable
+    
     internal static func mapped(to replacement: UInt8) -> Self {
       ASCIIData(storage: 0x02_00 | UInt16(replacement))
     }
@@ -118,7 +118,7 @@ extension IDNAMappingData {
     // remaining: mapping data (3 bytes).
     public var storage: UInt32
 
-    @inlinable
+    
     public init(storage: UInt32) {
       self.storage = storage
     }
@@ -141,7 +141,7 @@ extension IDNAMappingData {
       case table(ReplacementsTable.Index)
     }
 
-    @inlinable
+    
     public var status: Status {
       // bits 31..<32 (1 bit)  = <unused>
       // bits 28..<31 (3 bits) = Status
@@ -159,7 +159,7 @@ extension IDNAMappingData {
       }
     }
 
-    @inlinable
+    
     public var mapping: Mapping? {
       // bits 26..<28 (2 bit)  = <unused>
       // bits 24..<26 (2 bits) = Mapping Kind
@@ -185,7 +185,7 @@ extension IDNAMappingData {
 
     // Creation.
 
-    @inlinable
+    
     internal init(_ status: Status, _ mapping: Mapping?) {
 
       var value: UInt32
@@ -236,7 +236,7 @@ extension IDNAMappingData {
 
   // Location-sensitive data.
 
-  @inlinable
+  
   public static func unicodeData(
     _ data: UnicodeData, at originalStart: UInt32, copyForStartingAt newStartPoint: UInt32
   ) -> UnicodeData {
@@ -257,7 +257,7 @@ extension IDNAMappingData {
 
   // Indexing.
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public static var BMPIndexBits: Int {
     // TODO: See if we can make more effective use of the index by chopping out the enormous single CJK entry.
     7
@@ -274,18 +274,18 @@ public struct ReplacementsTable {
 
   public struct Index {
 
-    @usableFromInline
+    
     internal var offset: UInt16
 
     public var length: UInt8
 
-    @inlinable
+    
     internal init(offset: UInt16, length: UInt8) {
       self.offset = offset
       self.length = length
     }
 
-    @inlinable
+    
     public func get(table: [Unicode.Scalar]) -> ArraySlice<Unicode.Scalar> {
       let start = Int(offset)
       let end = start &+ Int(length)

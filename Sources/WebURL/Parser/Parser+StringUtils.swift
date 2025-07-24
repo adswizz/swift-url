@@ -30,7 +30,7 @@ extension ASCII {
   /// >
   /// > https://url.spec.whatwg.org/#url-code-points
   ///
-  @inlinable
+  
   internal var isNonURLCodePoint: Bool {
     //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
     let lo: UInt64 = 0b01010000_00000000_00000000_00101101_11111111_11111111_11111111_11111111
@@ -62,7 +62,7 @@ extension ASCII {
 ///                         Callers who set this flag should later ensure that the percent sign
 ///                         is only being used for percent-encoding.
 ///
-@inlinable
+
 internal func hasNonURLCodePoints<UTF8Bytes>(
   utf8: UTF8Bytes, allowPercentSign: Bool = false
 ) -> Bool where UTF8Bytes: Sequence, UTF8Bytes.Element == UInt8 {
@@ -151,7 +151,7 @@ internal func hasNonURLCodePoints<UTF8Bytes>(
 /// Checks whether the given UTF-8 text contains non-URL code points or uses the percent-sign
 /// for things other than percent encoding. Infractions are reported to the given `URLParserCallback`.
 ///
-@inlinable @inline(never)
+ @inline(never)
 internal func _validateURLCodePointsAndPercentEncoding<UTF8Bytes, Callback>(
   utf8: UTF8Bytes, callback: inout Callback
 ) where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8, Callback: URLParserCallback {
@@ -192,7 +192,7 @@ extension ASCII {
   /// >
   /// > https://url.spec.whatwg.org/#host-miscellaneous
   ///
-  @inlinable
+  
   internal var isForbiddenHostCodePoint: Bool {
     //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
     let lo: UInt64 = 0b11010100_00000000_10000000_00001001_00000000_00000000_00100110_00000001
@@ -211,7 +211,7 @@ extension ASCII {
   /// >
   /// > https://url.spec.whatwg.org/#host-miscellaneous
   ///
-  @inlinable
+  
   internal var isForbiddenDomainCodePoint: Bool {
     //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
     let lo: UInt64 = 0b11010100_00000000_10000000_00101001_11111111_11111111_11111111_11111111
@@ -233,7 +233,7 @@ extension ASCII {
 /// If `utf8` begins with two U+002F (`/`) code points, returns the index after them.
 /// Otherwise, returns `nil`.
 ///
-@inlinable
+
 internal func indexAfterDoubleSolidusPrefix<UTF8Bytes>(
   utf8: UTF8Bytes
 ) -> UTF8Bytes.Index? where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -246,14 +246,14 @@ internal func indexAfterDoubleSolidusPrefix<UTF8Bytes>(
   return idx
 }
 
-@inlinable
+
 internal func isForwardSlashOrBackSlash(_ codeUnit: UInt8) -> Bool {
   codeUnit == ASCII.forwardSlash.codePoint || codeUnit == ASCII.backslash.codePoint
 }
 
 /// Whether `utf8` begins with the ASCII string "xn--" (case-insensitive).
 ///
-@inlinable
+
 internal func hasIDNAPrefix<UTF8Bytes>(
   utf8: UTF8Bytes
 ) -> Bool where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -290,7 +290,7 @@ internal func hasIDNAPrefix<UTF8Bytes>(
 
 /// Whether `utf8` is equal to the ASCII string "localhost" (case-insensitive).
 ///
-@inlinable
+
 internal func isLocalhost<UTF8Bytes>(
   utf8: UTF8Bytes
 ) -> Bool where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {

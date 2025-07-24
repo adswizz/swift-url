@@ -14,13 +14,13 @@
 
 /// An ASCII character.
 ///
-@usableFromInline
+
 internal struct ASCII {
 
   /// The Unicode codepoint of this character (also the value of this character's UTF8 code-unit).
   /// This value is validated at construction to be in the range `0..<128`.
   ///
-  @usableFromInline
+  
   internal let codePoint: UInt8
 }
 
@@ -42,19 +42,19 @@ extension ASCII {
   /// >
   /// > Use the checked (failable) initializers instead.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal init(_unsafeUnchecked v: UInt8) {
     assert(v & 0x7F == v, "Not an ASCII code point")
     self.codePoint = v
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal init?(_ v: UInt8) {
     guard v & 0x7F == v else { return nil }
     self.init(_unsafeUnchecked: v)
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal init?(flatMap v: UInt8?) {
     guard let byte = v, byte & 0x7F == byte else { return nil }
     self.init(_unsafeUnchecked: byte)
@@ -65,17 +65,17 @@ extension ASCII {
 
 extension ASCII: Comparable, Equatable, CustomStringConvertible {
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static func < (lhs: ASCII, rhs: ASCII) -> Bool {
     lhs.codePoint < rhs.codePoint
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static func == (lhs: ASCII, rhs: ASCII) -> Bool {
     lhs.codePoint == rhs.codePoint
   }
 
-  @inlinable
+  
   internal var description: String {
     String(decoding: CollectionOfOne(codePoint), as: UTF8.self)
   }
@@ -91,141 +91,141 @@ extension ASCII: Comparable, Equatable, CustomStringConvertible {
 extension ASCII {
 
     // C0 Control Characters.
-    @inlinable static var null                  : ASCII { ASCII(_unsafeUnchecked: 0x00) }
-    @inlinable static var startOfHeading        : ASCII { ASCII(_unsafeUnchecked: 0x01) }
-    @inlinable static var startOfText           : ASCII { ASCII(_unsafeUnchecked: 0x02) }
-    @inlinable static var endOfText             : ASCII { ASCII(_unsafeUnchecked: 0x03) }
-    @inlinable static var endOfTransmission     : ASCII { ASCII(_unsafeUnchecked: 0x04) }
-    @inlinable static var enquiry               : ASCII { ASCII(_unsafeUnchecked: 0x05) }
-    @inlinable static var acknowledge           : ASCII { ASCII(_unsafeUnchecked: 0x06) }
-    @inlinable static var bell                  : ASCII { ASCII(_unsafeUnchecked: 0x07) }
-    @inlinable static var backspace             : ASCII { ASCII(_unsafeUnchecked: 0x08) }
-    @inlinable static var horizontalTab         : ASCII { ASCII(_unsafeUnchecked: 0x09) }
-    @inlinable static var lineFeed              : ASCII { ASCII(_unsafeUnchecked: 0x0A) }
-    @inlinable static var verticalTab           : ASCII { ASCII(_unsafeUnchecked: 0x0B) }
-    @inlinable static var formFeed              : ASCII { ASCII(_unsafeUnchecked: 0x0C) }
-    @inlinable static var carriageReturn        : ASCII { ASCII(_unsafeUnchecked: 0x0D) }
-    @inlinable static var shiftOut              : ASCII { ASCII(_unsafeUnchecked: 0x0E) }
-    @inlinable static var shiftIn               : ASCII { ASCII(_unsafeUnchecked: 0x0F) }
-    @inlinable static var dataLinkEscape        : ASCII { ASCII(_unsafeUnchecked: 0x10) }
-    @inlinable static var deviceControl1        : ASCII { ASCII(_unsafeUnchecked: 0x11) }
-    @inlinable static var deviceControl2        : ASCII { ASCII(_unsafeUnchecked: 0x12) }
-    @inlinable static var deviceControl3        : ASCII { ASCII(_unsafeUnchecked: 0x13) }
-    @inlinable static var deviceControl4        : ASCII { ASCII(_unsafeUnchecked: 0x14) }
-    @inlinable static var negativeAcknowledge   : ASCII { ASCII(_unsafeUnchecked: 0x15) }
-    @inlinable static var synchronousIdle       : ASCII { ASCII(_unsafeUnchecked: 0x16) }
-    @inlinable static var endOfTransmissionBlock: ASCII { ASCII(_unsafeUnchecked: 0x17) }
-    @inlinable static var cancel                : ASCII { ASCII(_unsafeUnchecked: 0x18) }
-    @inlinable static var endOfMedium           : ASCII { ASCII(_unsafeUnchecked: 0x19) }
-    @inlinable static var substitute            : ASCII { ASCII(_unsafeUnchecked: 0x1A) }
-    @inlinable static var escape                : ASCII { ASCII(_unsafeUnchecked: 0x1B) }
-    @inlinable static var fileSeparator         : ASCII { ASCII(_unsafeUnchecked: 0x1C) }
-    @inlinable static var groupSeparator        : ASCII { ASCII(_unsafeUnchecked: 0x1D) }
-    @inlinable static var recordSeparator       : ASCII { ASCII(_unsafeUnchecked: 0x1E) }
-    @inlinable static var unitSeparator         : ASCII { ASCII(_unsafeUnchecked: 0x1F) }
+     static var null                  : ASCII { ASCII(_unsafeUnchecked: 0x00) }
+     static var startOfHeading        : ASCII { ASCII(_unsafeUnchecked: 0x01) }
+     static var startOfText           : ASCII { ASCII(_unsafeUnchecked: 0x02) }
+     static var endOfText             : ASCII { ASCII(_unsafeUnchecked: 0x03) }
+     static var endOfTransmission     : ASCII { ASCII(_unsafeUnchecked: 0x04) }
+     static var enquiry               : ASCII { ASCII(_unsafeUnchecked: 0x05) }
+     static var acknowledge           : ASCII { ASCII(_unsafeUnchecked: 0x06) }
+     static var bell                  : ASCII { ASCII(_unsafeUnchecked: 0x07) }
+     static var backspace             : ASCII { ASCII(_unsafeUnchecked: 0x08) }
+     static var horizontalTab         : ASCII { ASCII(_unsafeUnchecked: 0x09) }
+     static var lineFeed              : ASCII { ASCII(_unsafeUnchecked: 0x0A) }
+     static var verticalTab           : ASCII { ASCII(_unsafeUnchecked: 0x0B) }
+     static var formFeed              : ASCII { ASCII(_unsafeUnchecked: 0x0C) }
+     static var carriageReturn        : ASCII { ASCII(_unsafeUnchecked: 0x0D) }
+     static var shiftOut              : ASCII { ASCII(_unsafeUnchecked: 0x0E) }
+     static var shiftIn               : ASCII { ASCII(_unsafeUnchecked: 0x0F) }
+     static var dataLinkEscape        : ASCII { ASCII(_unsafeUnchecked: 0x10) }
+     static var deviceControl1        : ASCII { ASCII(_unsafeUnchecked: 0x11) }
+     static var deviceControl2        : ASCII { ASCII(_unsafeUnchecked: 0x12) }
+     static var deviceControl3        : ASCII { ASCII(_unsafeUnchecked: 0x13) }
+     static var deviceControl4        : ASCII { ASCII(_unsafeUnchecked: 0x14) }
+     static var negativeAcknowledge   : ASCII { ASCII(_unsafeUnchecked: 0x15) }
+     static var synchronousIdle       : ASCII { ASCII(_unsafeUnchecked: 0x16) }
+     static var endOfTransmissionBlock: ASCII { ASCII(_unsafeUnchecked: 0x17) }
+     static var cancel                : ASCII { ASCII(_unsafeUnchecked: 0x18) }
+     static var endOfMedium           : ASCII { ASCII(_unsafeUnchecked: 0x19) }
+     static var substitute            : ASCII { ASCII(_unsafeUnchecked: 0x1A) }
+     static var escape                : ASCII { ASCII(_unsafeUnchecked: 0x1B) }
+     static var fileSeparator         : ASCII { ASCII(_unsafeUnchecked: 0x1C) }
+     static var groupSeparator        : ASCII { ASCII(_unsafeUnchecked: 0x1D) }
+     static var recordSeparator       : ASCII { ASCII(_unsafeUnchecked: 0x1E) }
+     static var unitSeparator         : ASCII { ASCII(_unsafeUnchecked: 0x1F) }
     // Special Characters.
-    @inlinable static var space              : ASCII { ASCII(_unsafeUnchecked: 0x20) }
-    @inlinable static var exclamationMark    : ASCII { ASCII(_unsafeUnchecked: 0x21) }
-    @inlinable static var doubleQuotationMark: ASCII { ASCII(_unsafeUnchecked: 0x22) }
-    @inlinable static var numberSign         : ASCII { ASCII(_unsafeUnchecked: 0x23) }
-    @inlinable static var dollarSign         : ASCII { ASCII(_unsafeUnchecked: 0x24) }
-    @inlinable static var percentSign        : ASCII { ASCII(_unsafeUnchecked: 0x25) }
-    @inlinable static var ampersand          : ASCII { ASCII(_unsafeUnchecked: 0x26) }
-    @inlinable static var apostrophe         : ASCII { ASCII(_unsafeUnchecked: 0x27) }
-    @inlinable static var leftParenthesis    : ASCII { ASCII(_unsafeUnchecked: 0x28) }
-    @inlinable static var rightParenthesis   : ASCII { ASCII(_unsafeUnchecked: 0x29) }
-    @inlinable static var asterisk           : ASCII { ASCII(_unsafeUnchecked: 0x2A) }
-    @inlinable static var plus               : ASCII { ASCII(_unsafeUnchecked: 0x2B) }
-    @inlinable static var comma              : ASCII { ASCII(_unsafeUnchecked: 0x2C) }
-    @inlinable static var minus              : ASCII { ASCII(_unsafeUnchecked: 0x2D) }
-    @inlinable static var period             : ASCII { ASCII(_unsafeUnchecked: 0x2E) }
-    @inlinable static var forwardSlash       : ASCII { ASCII(_unsafeUnchecked: 0x2F) }
+     static var space              : ASCII { ASCII(_unsafeUnchecked: 0x20) }
+     static var exclamationMark    : ASCII { ASCII(_unsafeUnchecked: 0x21) }
+     static var doubleQuotationMark: ASCII { ASCII(_unsafeUnchecked: 0x22) }
+     static var numberSign         : ASCII { ASCII(_unsafeUnchecked: 0x23) }
+     static var dollarSign         : ASCII { ASCII(_unsafeUnchecked: 0x24) }
+     static var percentSign        : ASCII { ASCII(_unsafeUnchecked: 0x25) }
+     static var ampersand          : ASCII { ASCII(_unsafeUnchecked: 0x26) }
+     static var apostrophe         : ASCII { ASCII(_unsafeUnchecked: 0x27) }
+     static var leftParenthesis    : ASCII { ASCII(_unsafeUnchecked: 0x28) }
+     static var rightParenthesis   : ASCII { ASCII(_unsafeUnchecked: 0x29) }
+     static var asterisk           : ASCII { ASCII(_unsafeUnchecked: 0x2A) }
+     static var plus               : ASCII { ASCII(_unsafeUnchecked: 0x2B) }
+     static var comma              : ASCII { ASCII(_unsafeUnchecked: 0x2C) }
+     static var minus              : ASCII { ASCII(_unsafeUnchecked: 0x2D) }
+     static var period             : ASCII { ASCII(_unsafeUnchecked: 0x2E) }
+     static var forwardSlash       : ASCII { ASCII(_unsafeUnchecked: 0x2F) }
     // Numbers.
-    @inlinable static var n0: ASCII { ASCII(_unsafeUnchecked: 0x30) }
-    @inlinable static var n1: ASCII { ASCII(_unsafeUnchecked: 0x31) }
-    @inlinable static var n2: ASCII { ASCII(_unsafeUnchecked: 0x32) }
-    @inlinable static var n3: ASCII { ASCII(_unsafeUnchecked: 0x33) }
-    @inlinable static var n4: ASCII { ASCII(_unsafeUnchecked: 0x34) }
-    @inlinable static var n5: ASCII { ASCII(_unsafeUnchecked: 0x35) }
-    @inlinable static var n6: ASCII { ASCII(_unsafeUnchecked: 0x36) }
-    @inlinable static var n7: ASCII { ASCII(_unsafeUnchecked: 0x37) }
-    @inlinable static var n8: ASCII { ASCII(_unsafeUnchecked: 0x38) }
-    @inlinable static var n9: ASCII { ASCII(_unsafeUnchecked: 0x39) }
+     static var n0: ASCII { ASCII(_unsafeUnchecked: 0x30) }
+     static var n1: ASCII { ASCII(_unsafeUnchecked: 0x31) }
+     static var n2: ASCII { ASCII(_unsafeUnchecked: 0x32) }
+     static var n3: ASCII { ASCII(_unsafeUnchecked: 0x33) }
+     static var n4: ASCII { ASCII(_unsafeUnchecked: 0x34) }
+     static var n5: ASCII { ASCII(_unsafeUnchecked: 0x35) }
+     static var n6: ASCII { ASCII(_unsafeUnchecked: 0x36) }
+     static var n7: ASCII { ASCII(_unsafeUnchecked: 0x37) }
+     static var n8: ASCII { ASCII(_unsafeUnchecked: 0x38) }
+     static var n9: ASCII { ASCII(_unsafeUnchecked: 0x39) }
     // Some punctuation.
-    @inlinable static var colon          : ASCII { ASCII(_unsafeUnchecked: 0x3A) }
-    @inlinable static var semicolon      : ASCII { ASCII(_unsafeUnchecked: 0x3B) }
-    @inlinable static var lessThanSign   : ASCII { ASCII(_unsafeUnchecked: 0x3C) }
-    @inlinable static var equalSign      : ASCII { ASCII(_unsafeUnchecked: 0x3D) }
-    @inlinable static var greaterThanSign: ASCII { ASCII(_unsafeUnchecked: 0x3E) }
-    @inlinable static var questionMark   : ASCII { ASCII(_unsafeUnchecked: 0x3F) }
-    @inlinable static var commercialAt   : ASCII { ASCII(_unsafeUnchecked: 0x40) }
+     static var colon          : ASCII { ASCII(_unsafeUnchecked: 0x3A) }
+     static var semicolon      : ASCII { ASCII(_unsafeUnchecked: 0x3B) }
+     static var lessThanSign   : ASCII { ASCII(_unsafeUnchecked: 0x3C) }
+     static var equalSign      : ASCII { ASCII(_unsafeUnchecked: 0x3D) }
+     static var greaterThanSign: ASCII { ASCII(_unsafeUnchecked: 0x3E) }
+     static var questionMark   : ASCII { ASCII(_unsafeUnchecked: 0x3F) }
+     static var commercialAt   : ASCII { ASCII(_unsafeUnchecked: 0x40) }
     // Upper-case letters.
-    @inlinable static var A: ASCII { ASCII(_unsafeUnchecked: 0x41) }
-    @inlinable static var B: ASCII { ASCII(_unsafeUnchecked: 0x42) }
-    @inlinable static var C: ASCII { ASCII(_unsafeUnchecked: 0x43) }
-    @inlinable static var D: ASCII { ASCII(_unsafeUnchecked: 0x44) }
-    @inlinable static var E: ASCII { ASCII(_unsafeUnchecked: 0x45) }
-    @inlinable static var F: ASCII { ASCII(_unsafeUnchecked: 0x46) }
-    @inlinable static var G: ASCII { ASCII(_unsafeUnchecked: 0x47) }
-    @inlinable static var H: ASCII { ASCII(_unsafeUnchecked: 0x48) }
-    @inlinable static var I: ASCII { ASCII(_unsafeUnchecked: 0x49) }
-    @inlinable static var J: ASCII { ASCII(_unsafeUnchecked: 0x4A) }
-    @inlinable static var K: ASCII { ASCII(_unsafeUnchecked: 0x4B) }
-    @inlinable static var L: ASCII { ASCII(_unsafeUnchecked: 0x4C) }
-    @inlinable static var M: ASCII { ASCII(_unsafeUnchecked: 0x4D) }
-    @inlinable static var N: ASCII { ASCII(_unsafeUnchecked: 0x4E) }
-    @inlinable static var O: ASCII { ASCII(_unsafeUnchecked: 0x4F) }
-    @inlinable static var P: ASCII { ASCII(_unsafeUnchecked: 0x50) }
-    @inlinable static var Q: ASCII { ASCII(_unsafeUnchecked: 0x51) }
-    @inlinable static var R: ASCII { ASCII(_unsafeUnchecked: 0x52) }
-    @inlinable static var S: ASCII { ASCII(_unsafeUnchecked: 0x53) }
-    @inlinable static var T: ASCII { ASCII(_unsafeUnchecked: 0x54) }
-    @inlinable static var U: ASCII { ASCII(_unsafeUnchecked: 0x55) }
-    @inlinable static var V: ASCII { ASCII(_unsafeUnchecked: 0x56) }
-    @inlinable static var W: ASCII { ASCII(_unsafeUnchecked: 0x57) }
-    @inlinable static var X: ASCII { ASCII(_unsafeUnchecked: 0x58) }
-    @inlinable static var Y: ASCII { ASCII(_unsafeUnchecked: 0x59) }
-    @inlinable static var Z: ASCII { ASCII(_unsafeUnchecked: 0x5A) }
+     static var A: ASCII { ASCII(_unsafeUnchecked: 0x41) }
+     static var B: ASCII { ASCII(_unsafeUnchecked: 0x42) }
+     static var C: ASCII { ASCII(_unsafeUnchecked: 0x43) }
+     static var D: ASCII { ASCII(_unsafeUnchecked: 0x44) }
+     static var E: ASCII { ASCII(_unsafeUnchecked: 0x45) }
+     static var F: ASCII { ASCII(_unsafeUnchecked: 0x46) }
+     static var G: ASCII { ASCII(_unsafeUnchecked: 0x47) }
+     static var H: ASCII { ASCII(_unsafeUnchecked: 0x48) }
+     static var I: ASCII { ASCII(_unsafeUnchecked: 0x49) }
+     static var J: ASCII { ASCII(_unsafeUnchecked: 0x4A) }
+     static var K: ASCII { ASCII(_unsafeUnchecked: 0x4B) }
+     static var L: ASCII { ASCII(_unsafeUnchecked: 0x4C) }
+     static var M: ASCII { ASCII(_unsafeUnchecked: 0x4D) }
+     static var N: ASCII { ASCII(_unsafeUnchecked: 0x4E) }
+     static var O: ASCII { ASCII(_unsafeUnchecked: 0x4F) }
+     static var P: ASCII { ASCII(_unsafeUnchecked: 0x50) }
+     static var Q: ASCII { ASCII(_unsafeUnchecked: 0x51) }
+     static var R: ASCII { ASCII(_unsafeUnchecked: 0x52) }
+     static var S: ASCII { ASCII(_unsafeUnchecked: 0x53) }
+     static var T: ASCII { ASCII(_unsafeUnchecked: 0x54) }
+     static var U: ASCII { ASCII(_unsafeUnchecked: 0x55) }
+     static var V: ASCII { ASCII(_unsafeUnchecked: 0x56) }
+     static var W: ASCII { ASCII(_unsafeUnchecked: 0x57) }
+     static var X: ASCII { ASCII(_unsafeUnchecked: 0x58) }
+     static var Y: ASCII { ASCII(_unsafeUnchecked: 0x59) }
+     static var Z: ASCII { ASCII(_unsafeUnchecked: 0x5A) }
     // More special characters.
-    @inlinable static var leftSquareBracket : ASCII { ASCII(_unsafeUnchecked: 0x5B) }
-    @inlinable static var backslash         : ASCII { ASCII(_unsafeUnchecked: 0x5C) }
-    @inlinable static var rightSquareBracket: ASCII { ASCII(_unsafeUnchecked: 0x5D) }
-    @inlinable static var circumflexAccent  : ASCII { ASCII(_unsafeUnchecked: 0x5E) }
-    @inlinable static var underscore        : ASCII { ASCII(_unsafeUnchecked: 0x5F) }
-    @inlinable static var backtick          : ASCII { ASCII(_unsafeUnchecked: 0x60) }
+     static var leftSquareBracket : ASCII { ASCII(_unsafeUnchecked: 0x5B) }
+     static var backslash         : ASCII { ASCII(_unsafeUnchecked: 0x5C) }
+     static var rightSquareBracket: ASCII { ASCII(_unsafeUnchecked: 0x5D) }
+     static var circumflexAccent  : ASCII { ASCII(_unsafeUnchecked: 0x5E) }
+     static var underscore        : ASCII { ASCII(_unsafeUnchecked: 0x5F) }
+     static var backtick          : ASCII { ASCII(_unsafeUnchecked: 0x60) }
     // Lower-case letters.
-    @inlinable static var a: ASCII { ASCII(_unsafeUnchecked: 0x61) }
-    @inlinable static var b: ASCII { ASCII(_unsafeUnchecked: 0x62) }
-    @inlinable static var c: ASCII { ASCII(_unsafeUnchecked: 0x63) }
-    @inlinable static var d: ASCII { ASCII(_unsafeUnchecked: 0x64) }
-    @inlinable static var e: ASCII { ASCII(_unsafeUnchecked: 0x65) }
-    @inlinable static var f: ASCII { ASCII(_unsafeUnchecked: 0x66) }
-    @inlinable static var g: ASCII { ASCII(_unsafeUnchecked: 0x67) }
-    @inlinable static var h: ASCII { ASCII(_unsafeUnchecked: 0x68) }
-    @inlinable static var i: ASCII { ASCII(_unsafeUnchecked: 0x69) }
-    @inlinable static var j: ASCII { ASCII(_unsafeUnchecked: 0x6A) }
-    @inlinable static var k: ASCII { ASCII(_unsafeUnchecked: 0x6B) }
-    @inlinable static var l: ASCII { ASCII(_unsafeUnchecked: 0x6C) }
-    @inlinable static var m: ASCII { ASCII(_unsafeUnchecked: 0x6D) }
-    @inlinable static var n: ASCII { ASCII(_unsafeUnchecked: 0x6E) }
-    @inlinable static var o: ASCII { ASCII(_unsafeUnchecked: 0x6F) }
-    @inlinable static var p: ASCII { ASCII(_unsafeUnchecked: 0x70) }
-    @inlinable static var q: ASCII { ASCII(_unsafeUnchecked: 0x71) }
-    @inlinable static var r: ASCII { ASCII(_unsafeUnchecked: 0x72) }
-    @inlinable static var s: ASCII { ASCII(_unsafeUnchecked: 0x73) }
-    @inlinable static var t: ASCII { ASCII(_unsafeUnchecked: 0x74) }
-    @inlinable static var u: ASCII { ASCII(_unsafeUnchecked: 0x75) }
-    @inlinable static var v: ASCII { ASCII(_unsafeUnchecked: 0x76) }
-    @inlinable static var w: ASCII { ASCII(_unsafeUnchecked: 0x77) }
-    @inlinable static var x: ASCII { ASCII(_unsafeUnchecked: 0x78) }
-    @inlinable static var y: ASCII { ASCII(_unsafeUnchecked: 0x79) }
-    @inlinable static var z: ASCII { ASCII(_unsafeUnchecked: 0x7A) }
+     static var a: ASCII { ASCII(_unsafeUnchecked: 0x61) }
+     static var b: ASCII { ASCII(_unsafeUnchecked: 0x62) }
+     static var c: ASCII { ASCII(_unsafeUnchecked: 0x63) }
+     static var d: ASCII { ASCII(_unsafeUnchecked: 0x64) }
+     static var e: ASCII { ASCII(_unsafeUnchecked: 0x65) }
+     static var f: ASCII { ASCII(_unsafeUnchecked: 0x66) }
+     static var g: ASCII { ASCII(_unsafeUnchecked: 0x67) }
+     static var h: ASCII { ASCII(_unsafeUnchecked: 0x68) }
+     static var i: ASCII { ASCII(_unsafeUnchecked: 0x69) }
+     static var j: ASCII { ASCII(_unsafeUnchecked: 0x6A) }
+     static var k: ASCII { ASCII(_unsafeUnchecked: 0x6B) }
+     static var l: ASCII { ASCII(_unsafeUnchecked: 0x6C) }
+     static var m: ASCII { ASCII(_unsafeUnchecked: 0x6D) }
+     static var n: ASCII { ASCII(_unsafeUnchecked: 0x6E) }
+     static var o: ASCII { ASCII(_unsafeUnchecked: 0x6F) }
+     static var p: ASCII { ASCII(_unsafeUnchecked: 0x70) }
+     static var q: ASCII { ASCII(_unsafeUnchecked: 0x71) }
+     static var r: ASCII { ASCII(_unsafeUnchecked: 0x72) }
+     static var s: ASCII { ASCII(_unsafeUnchecked: 0x73) }
+     static var t: ASCII { ASCII(_unsafeUnchecked: 0x74) }
+     static var u: ASCII { ASCII(_unsafeUnchecked: 0x75) }
+     static var v: ASCII { ASCII(_unsafeUnchecked: 0x76) }
+     static var w: ASCII { ASCII(_unsafeUnchecked: 0x77) }
+     static var x: ASCII { ASCII(_unsafeUnchecked: 0x78) }
+     static var y: ASCII { ASCII(_unsafeUnchecked: 0x79) }
+     static var z: ASCII { ASCII(_unsafeUnchecked: 0x7A) }
     // More special characters.
-    @inlinable static var leftCurlyBracket : ASCII { ASCII(_unsafeUnchecked: 0x7B) }
-    @inlinable static var verticalBar      : ASCII { ASCII(_unsafeUnchecked: 0x7C) }
-    @inlinable static var rightCurlyBracket: ASCII { ASCII(_unsafeUnchecked: 0x7D) }
-    @inlinable static var tilde            : ASCII { ASCII(_unsafeUnchecked: 0x7E) }
-    @inlinable static var delete           : ASCII { ASCII(_unsafeUnchecked: 0x7F) }
+     static var leftCurlyBracket : ASCII { ASCII(_unsafeUnchecked: 0x7B) }
+     static var verticalBar      : ASCII { ASCII(_unsafeUnchecked: 0x7C) }
+     static var rightCurlyBracket: ASCII { ASCII(_unsafeUnchecked: 0x7D) }
+     static var tilde            : ASCII { ASCII(_unsafeUnchecked: 0x7E) }
+     static var delete           : ASCII { ASCII(_unsafeUnchecked: 0x7F) }
 }
 
 
@@ -236,25 +236,25 @@ extension ASCII {
 
 extension ASCII {
 
-  @usableFromInline
+  
   internal struct ranges {
 
-    @inlinable
+    
     internal static var c0Control: Range<ASCII> {
       ASCII(_unsafeUnchecked: 0x00)..<ASCII(_unsafeUnchecked: 0x20)
     }
 
-    @inlinable
+    
     internal static var digits: Range<ASCII> {
       ASCII(_unsafeUnchecked: 0x30)..<ASCII(_unsafeUnchecked: 0x3A)
     }
 
-    @inlinable
+    
     internal static var uppercaseAlpha: Range<ASCII> {
       ASCII(_unsafeUnchecked: 0x41)..<ASCII(_unsafeUnchecked: 0x5B)
     }
 
-    @inlinable
+    
     internal static var lowercaseAlpha: Range<ASCII> {
       ASCII(_unsafeUnchecked: 0x61)..<ASCII(_unsafeUnchecked: 0x7B)
     }
@@ -262,14 +262,14 @@ extension ASCII {
 
   /// Whether or not this is an uppercase alpha character (A-Z).
   ///
-  @inlinable
+  
   internal var isUppercaseAlpha: Bool {
     return ASCII.ranges.uppercaseAlpha.contains(self)
   }
 
   /// Whether or not this is an alpha character (a-z, A-Z).
   ///
-  @inlinable
+  
   internal var isAlpha: Bool {
     let uppercased = ASCII(_unsafeUnchecked: codePoint & 0b11011111)
     return uppercased.isUppercaseAlpha
@@ -277,21 +277,21 @@ extension ASCII {
 
   /// Whether or not this is a decimal digit (0-9).
   ///
-  @inlinable
+  
   internal var isDigit: Bool {
     ASCII.ranges.digits.contains(self)
   }
 
   /// Whether or not this is an alphanumeric character (a-z, A-Z, 0-9).
   ///
-  @inlinable
+  
   internal var isAlphaNumeric: Bool {
     isAlpha || isDigit
   }
 
   /// Whether or not this is a hex digit (a-f, A-F, 0-9).
   ///
-  @inlinable
+  
   internal var isHexDigit: Bool {
     hexNumberValue != nil
   }
@@ -303,9 +303,9 @@ extension ASCII {
 // --------------------------------------------
 
 
-@usableFromInline internal let DC: Int8 = -1
+ internal let DC: Int8 = -1
 // swift-format-ignore
-@usableFromInline internal let _parseHex_table: [Int8] = [
+ internal let _parseHex_table: [Int8] = [
     DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, // 48 invalid chars.
     DC, DC, DC, DC, DC, DC, DC, DC, DC, DC,
     DC, DC, DC, DC, DC, DC, DC, DC, DC, DC,
@@ -327,7 +327,7 @@ extension ASCII {
 
   /// If this character is a hex digit, returns the digit's numeric value.
   ///
-  @inlinable
+  
   internal var hexNumberValue: UInt8? {
     let numericValue = _parseHex_table.withUnsafeBufferPointer { $0[Int(codePoint)] }
     return numericValue < 0 ? nil : UInt8(bitPattern: numericValue)
@@ -335,7 +335,7 @@ extension ASCII {
 
   /// If this character is a decimal digit, returns the digit's numeric value.
   ///
-  @inlinable
+  
   internal var decimalNumberValue: UInt8? {
     hexNumberValue.flatMap { $0 < 10 ? $0 : nil }
   }
@@ -345,7 +345,7 @@ extension ASCII {
 
   /// Returns the uppercase hex digit corresponding to the low nibble of `number`.
   ///
-  @inlinable
+  
   internal static func uppercaseHexDigit(of number: UInt8) -> ASCII {
     let table: StaticString = "0123456789ABCDEF"
     return table.withUTF8Buffer { table in
@@ -355,7 +355,7 @@ extension ASCII {
 
   /// Returns the lowercase hex digit corresponding to the low nibble of `number`.
   ///
-  @inlinable
+  
   internal static func lowercaseHexDigit(of number: UInt8) -> ASCII {
     let table: StaticString = "0123456789abcdef"
     return table.withUTF8Buffer { table in
@@ -365,7 +365,7 @@ extension ASCII {
 
   /// If `number` is in the range `0..<10`, returns the decimal digit corresponding to the value of `number`.
   ///
-  @inlinable
+  
   internal static func decimalDigit(of number: UInt8) -> ASCII? {
     return number < 10 ? uppercaseHexDigit(of: number) : nil
   }
@@ -375,7 +375,7 @@ extension ASCII {
   ///
   /// - returns:  The number of bytes written to `stringBuffer`.
   ///
-  @usableFromInline
+  
   internal static func writeDecimalString(for number: UInt8, to stringBuffer: UnsafeMutableRawPointer) -> UInt8 {
 
     var count: UInt8 = 0
@@ -418,7 +418,7 @@ extension ASCII {
   ///
   /// - returns:  The number of bytes written to `stringBuffer`.
   ///
-  @usableFromInline
+  
   internal static func writeDecimalString(for number: UInt16, to stringBuffer: UnsafeMutableRawPointer) -> UInt8 {
 
     var count: UInt8 = 0
@@ -483,7 +483,7 @@ extension ASCII {
   /// Returns the number of bytes required to print the decimal representation of `number` (`1...5` bytes).
   /// This value is guaranteed to be accurate, so it may be used to ensure memory safety.
   ///
-  @usableFromInline
+  
   internal static func lengthOfDecimalString(for number: UInt16) -> UInt8 {
     switch number {
     case 10000...UInt16.max: return 5
@@ -498,7 +498,7 @@ extension ASCII {
   ///
   /// If parsing fails, it means the code-units contained a character which was not a decimal digit, or that the number overflows a 16-bit integer.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal static func parseDecimalU16<UTF8Bytes>(
     from utf8: UTF8Bytes
   ) -> UInt16? where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -524,7 +524,7 @@ extension ASCII {
   ///
   /// - returns:  The number of bytes written to `stringBuffer`.
   ///
-  @inlinable
+  
   internal static func writeHexString<B>(
     for number: B, to stringBuffer: UnsafeMutableRawPointer
   ) -> UInt8 where B: FixedWidthInteger & UnsignedInteger {
@@ -561,7 +561,7 @@ extension ASCII {
 
   /// If this is an uppercase alpha character, returns its lowercase counterpart. Otherwise, returns `self`.
   ///
-  @inlinable
+  
   internal var lowercased: ASCII {
     guard ASCII.ranges.uppercaseAlpha.contains(self) else { return self }
     return ASCII(_unsafeUnchecked: codePoint | 0b00100000)

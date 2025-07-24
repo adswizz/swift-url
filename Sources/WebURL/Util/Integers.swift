@@ -16,7 +16,7 @@ extension FixedWidthInteger {
 
   /// Returns the result of `(self - x) + y`, or `nil` if the calculation overflows.
   ///
-  @inlinable
+  
   internal func subtracting(_ x: Self, adding y: Self) -> Self? {
     var (result, overflow) = self.subtractingReportingOverflow(x)
     guard !overflow else { return nil }

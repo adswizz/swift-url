@@ -14,7 +14,7 @@
 
 
 // Inlining:
-// The setter implementations in URLStorage are all `@inlinable @inline(never)`, so they will be specialized
+// The setter implementations in URLStorage are all ` @inline(never)`, so they will be specialized
 // but never inlined. They are accessed via generic entrypoints in UTF8View, which use `@inline(__always)`,
 // so withContiguousStorageIfAvailable can be eliminated and call the correct specialization directly.
 
@@ -29,7 +29,7 @@ extension URLStorage {
   /// Attempts to set the scheme component to the given UTF8-encoded string.
   /// The new value may contain a trailing colon (e.g. `http`, `http:`). Colons are only allowed as the last character of the string.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setScheme<UTF8Bytes>(
     to newValue: UTF8Bytes
   ) -> Result<Void, URLSetterError> where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -92,7 +92,7 @@ extension URLStorage {
   /// - Note: Usernames and Passwords are never filtered of ASCII tab or newline characters.
   ///         If the given `newValue` contains any such characters, they will be percent-encoded in to the result.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setUsername<UTF8Bytes>(
     to newValue: UTF8Bytes?
   ) -> Result<Void, URLSetterError> where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -149,7 +149,7 @@ extension URLStorage {
   /// - Note: Usernames and Passwords are never filtered of ASCII tab or newline characters.
   ///         If the given `newValue` contains any such characters, they will be percent-encoded in to the result.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setPassword<UTF8Bytes>(
     to newValue: UTF8Bytes?
   ) -> Result<Void, URLSetterError> where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -219,7 +219,7 @@ extension URLStorage {
   /// An empty hostname preserves the `//` separator after the scheme, but the authority component will be empty (e.g. `unix://oldhost/some/path` -> `unix:///some/path`).
   /// A `nil` hostname removes the `//` separator after the scheme, resulting in a so-called "path-only" URL (e.g. `unix://oldhost/some/path` -> `unix:/some/path`).
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setHostname<UTF8Bytes>(
     to newValue: UTF8Bytes?
   ) -> Result<Void, URLSetterError> where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
@@ -348,7 +348,7 @@ extension URLStorage {
   ///
   /// A value of `nil` removes the port.
   ///
-  @usableFromInline
+  
   internal mutating func setPort(to newValue: UInt16?) -> Result<Void, URLSetterError> {
 
     // Check that the operation is semantically valid for the existing structure.
@@ -400,7 +400,7 @@ extension URLStorage {
 
   /// Attempts to set the path component to the given UTF8-encoded string.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setPath<UTF8Bytes>(
     to newPath: UTF8Bytes
   ) -> Result<Void, URLSetterError> where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
@@ -477,7 +477,7 @@ extension URLStorage {
   ///
   /// A value of `nil` removes the query.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setQuery<UTF8Bytes>(
     to newValue: UTF8Bytes?
   ) -> Result<Void, URLSetterError> where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -510,7 +510,7 @@ extension URLStorage {
 
   /// Set the query component to the given UTF8-encoded string, assuming that the string is already `application/x-www-form-urlencoded`.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setQuery<UTF8Bytes>(
     toKnownFormEncoded newValue: UTF8Bytes?
   ) -> Result<Void, URLSetterError> where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -531,7 +531,7 @@ extension URLStorage {
   ///
   /// A value of `nil` removes the query.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func setFragment<UTF8Bytes>(
     to newValue: UTF8Bytes?
   ) -> Result<Void, URLSetterError> where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -554,7 +554,7 @@ extension URLStorage {
 
 /// An error which may be returned when a `URLStorage` setter operation fails.
 ///
-@usableFromInline
+
 internal enum URLSetterError: Error, Equatable {
 
   case exceedsMaximumSize
@@ -578,7 +578,7 @@ internal enum URLSetterError: Error, Equatable {
 
 extension URLSetterError: CustomStringConvertible {
 
-  @usableFromInline
+  
   internal var description: String {
     switch self {
     case .exceedsMaximumSize:
@@ -699,7 +699,7 @@ extension URLStorage {
   ///            Since this is a code-unit replacement and does not validate semantics, the operation only fails if the resulting URL string would
   ///            exceed `URLStorage`'s maximum addressable capacity.
   ///
-  @inlinable
+  
   internal mutating func setSimpleComponent<UTF8Bytes, EncodeSet>(
     _ component: WebURL.Component,
     to newValue: UTF8Bytes?,

@@ -14,7 +14,7 @@
 
 /// Describes how data is indexed in an ``IndexedTable``.
 ///
-@usableFromInline
+
 internal protocol IndexedTableSchema {
 
   /// The type of data that is being indexed.
@@ -61,12 +61,12 @@ internal protocol IndexedTableSchema {
 /// the `Column` (must be an unsigned, fixed-width integer), how many bits of the column's values are indexed,
 /// and how indexes are stored.
 ///
-@usableFromInline
+
 internal struct IndexedTable<Schema, Data> where Schema: IndexedTableSchema {
 
-  @usableFromInline internal let _index: [Schema.IndexStorage]
-  @usableFromInline internal let _columnValues: [Schema.Column]
-  @usableFromInline internal let _dataValues: [Data]
+   internal let _index: [Schema.IndexStorage]
+   internal let _columnValues: [Schema.Column]
+   internal let _dataValues: [Data]
 
   /// Initializes a table.
   ///
@@ -74,7 +74,7 @@ internal struct IndexedTable<Schema, Data> where Schema: IndexedTableSchema {
   /// > This table is _unchecked_. It is designed for static data tables, which can be validated before deployment.
   /// > It is advised that you call ``validate`` manually in debug builds for some basic structural validation.
   ///
-  @inlinable
+  
   internal init(uncheckedIndex index: [Schema.IndexStorage], columnValues: [Schema.Column], dataValues: [Data]) {
     self._index = index
     self._columnValues = columnValues
@@ -105,7 +105,7 @@ internal struct IndexedTable<Schema, Data> where Schema: IndexedTableSchema {
   /// It does not validate that the index table actually points to the correct locations,
   /// only that it doesn't contain unsafe values.
   ///
-  @inlinable
+  
   internal func validate() {
     precondition(Schema.ColumnBitsToIndex <= Schema.Column.bitWidth, "Invalid schema: calm down")
     precondition(_columnValues.count < Schema.IndexStorage.max, "The schema cannot index this much data.")
@@ -129,7 +129,7 @@ internal struct IndexedTable<Schema, Data> where Schema: IndexedTableSchema {
   /// and should semantically be seen as a single buffer of `(Column, Data)` rows.
   /// The pointers must not escape the closure.
   ///
-  @inlinable
+  
   internal func lookupRows<T>(
     containing needle: Schema.Column,
     body: (_ columnRows: UnsafeBufferPointer<Schema.Column>, _ dataRows: UnsafeBufferPointer<Data>) -> T
@@ -164,7 +164,7 @@ internal struct IndexedTable<Schema, Data> where Schema: IndexedTableSchema {
   /// The data must be sorted in ascending order.
   /// If the data is altered, previously-calculated index tables are no longer valid.
   ///
-  @inlinable
+  
   internal static func buildIndex(_ values: [Schema.Column]) -> [Schema.IndexStorage] {
 
     precondition(

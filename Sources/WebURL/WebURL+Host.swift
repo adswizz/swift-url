@@ -181,7 +181,7 @@ extension WebURL.Host: Equatable, Hashable {}
 
 extension WebURL.Host: CustomStringConvertible {
 
-  @inlinable
+  
   public var description: String {
     serialized
   }
@@ -260,7 +260,7 @@ extension WebURL {
 
   /// The kind of host contained in a URL.
   ///
-  @usableFromInline
+  
   internal enum HostKind {
     case ipv4Address
     case ipv6Address
@@ -408,7 +408,7 @@ extension WebURL.Host {
   ///   - string: The string to parse.
   ///   - scheme: The URL scheme which provides the context for interpreting the given string.
   ///
-  @inlinable
+  
   public init?<StringType>(_ string: StringType, scheme: String) where StringType: StringProtocol {
     guard let value = string._withContiguousUTF8({ WebURL.Host(utf8: $0, scheme: scheme) }) else {
       return nil
@@ -440,7 +440,7 @@ extension WebURL.Host {
   ///   - utf8: The string to parse, as a collection of UTF-8 code-units.
   ///   - scheme: The URL scheme which provides the context for interpreting the given string.
   ///
-  @inlinable
+  
   public init?<UTF8Bytes>(
     utf8: UTF8Bytes, scheme: String
   ) where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
@@ -466,7 +466,7 @@ extension WebURL.Host {
 
 extension WebURL.Host {
 
-  @inlinable
+  
   internal static func parse<UTF8Bytes>(
     utf8: UTF8Bytes, schemeKind: WebURL.SchemeKind
   ) -> Self? where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {

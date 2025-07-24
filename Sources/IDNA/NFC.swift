@@ -16,15 +16,15 @@
 
   @_spi(_Unicode) import Swift
 
-  @usableFromInline
+  
   internal typealias NFCIterator = AnyIterator<Unicode.Scalar>
 
-  @inlinable
+  
   internal func isNFC<C: Collection>(_ scalars: C) -> Bool where C.Element == Unicode.Scalar {
     toNFC(String(scalars)).elementsEqual(scalars)
   }
 
-  @usableFromInline
+  
   internal func toNFC(_ string: String) -> NFCIterator {
     if #available(macOS 9999, *) {
       return AnyIterator(string._nfc.makeIterator())
@@ -37,15 +37,15 @@
 
   import Foundation
 
-  @usableFromInline
+  
   internal typealias NFCIterator = String.UnicodeScalarView.Iterator
 
-  @inlinable
+  
   internal func isNFC<C: Collection>(_ scalars: C) -> Bool where C.Element == Unicode.Scalar {
     IteratorSequence(toNFC(String(scalars))).elementsEqual(scalars)
   }
 
-  @inlinable
+  
   internal func toNFC(_ string: String) -> NFCIterator {
     string.precomposedStringWithCanonicalMapping.unicodeScalars.makeIterator()
   }
@@ -55,7 +55,7 @@
 // Why is this not in the standard library?
 extension String {
 
-  @inlinable
+  
   internal init<C>(_ scalars: C) where C: Collection, C.Element == Unicode.Scalar {
     // Unicode.Scalar is a UInt32:
     // https://github.com/apple/swift/blob/0c67ce64874d83b2d4f8d73b899ee58f2a75527f/stdlib/public/core/UnicodeScalar.swift#L38

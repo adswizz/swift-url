@@ -27,10 +27,10 @@ extension WebURL {
   /// > They may disappear, or their behavior may change, at any time.
   ///
   public struct _SPIs {
-    @usableFromInline
+    
     internal var _url: WebURL
 
-    @inlinable
+    
     internal init(_url: WebURL) {
       self._url = _url
     }
@@ -43,7 +43,7 @@ extension WebURL {
   /// > part of WebURL's supported API. Please **do not use** these APIs.
   /// > They may disappear, or their behavior may change, at any time.
   ///
-  @inlinable
+  
   public var _spis: _SPIs {
     get { _SPIs(_url: self) }
     set { self = newValue._url }
@@ -64,7 +64,7 @@ extension WebURL._SPIs {
   /// > This property is not considered part of WebURL's supported API.
   /// > Please **do not use** it. It may disappear, or its behavior may change, at any time.
   ///
-  @inlinable
+  
   public var _isSpecial: Bool {
     _url.schemeKind.isSpecial
   }
@@ -75,7 +75,7 @@ extension WebURL._SPIs {
   /// > This property is not considered part of WebURL's supported API.
   /// > Please **do not use** it. It may disappear, or its behavior may change, at any time.
   ///
-  @inlinable
+  
   public var _hasPathSigil: Bool {
     _url.storage.structure.sigil == .path
   }
@@ -225,7 +225,7 @@ extension WebURL._SPIs {
   /// > This property is not considered part of WebURL's supported API.
   /// > Please **do not use** it. It may disappear, or its behavior may change, at any time.
   ///
-  @inlinable
+  
   public var _isIPv6: Bool {
     if case .some(.ipv6Address) = _url.hostKind {
       return true
@@ -281,7 +281,7 @@ extension WebURL._SPIs {
     ///
     case unableToEncode
 
-    @inlinable
+    
     internal static func += (lhs: inout Self, rhs: Self) {
       switch (lhs, rhs) {
       case (.unableToEncode, _):
@@ -331,7 +331,7 @@ extension WebURL._SPIs {
   /// > This function is not considered part of WebURL's supported API.
   /// > Please **do not use** it. It may disappear, or its behavior may change, at any time.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   public mutating func _addPercentEncodingToAllComponents<EncodeSet>(
     _ encodeSet: EncodeSet
   ) -> _AddPercentEncodingResult where EncodeSet: PercentEncodeSet {
@@ -423,7 +423,7 @@ extension WebURL._SPIs {
   /// For example, if the encode-set includes the `"%"` sign itself, `"%hello"` would be encoded to `"%25hello"`,
   /// but `"%AB"` would remain as `"%AB"`.
   ///
-  @inlinable
+  
   internal mutating func _addPercentEncodingInPlace<EncodeSet: PercentEncodeSet>(
     _ codeUnits: WebURL.UTF8View.SubSequence?,
     encodeSet: EncodeSet,
@@ -471,7 +471,7 @@ extension WebURL._SPIs {
 ///            the percent-encoded string will be contained in `buffer`. If the result is `doesNotNeedEncoding`,
 ///            the contents of `buffer` are unspecified.
 ///
-@inlinable
+
 internal func _addPercentEncoding<Source, EncodeSet>(
   _ source: Source,
   encodeSet: EncodeSet,

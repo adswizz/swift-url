@@ -12,8 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import UnicodeDataStructures
-
 /// Functions relating to Internationalizing Domain Names for Applications (IDNA) compatibility processing.
 ///
 /// IDNA is a way of encoding Unicode domain names as ASCII strings in a way that works essentially identically
@@ -250,7 +248,7 @@ extension IDNA {
   ///            If `false`, the given domain is not valid, and any data previously yielded to `writer`
   ///            should be discarded.
   ///
-  @inlinable
+  
   public static func toUnicode<Source>(
     utf8 source: Source, writer: (_ label: AnyRandomAccessCollection<Unicode.Scalar>, _ needsTrailingDot: Bool) -> Bool
   ) -> Bool where Source: Collection, Source.Element == UInt8 {
@@ -364,7 +362,7 @@ extension IDNA {
   ///            If `false`, the given domain is not valid, and any data previously yielded to `writer`
   ///            should be discarded.
   ///
-  @inlinable
+  
   public static func toASCII<Source>(
     utf8 source: Source, beStrict: Bool = false, writer: (UInt8) -> Void
   ) -> Bool where Source: Collection, Source.Element == UInt8 {
@@ -388,14 +386,14 @@ extension IDNA {
 /// A parameter defined by the UTS46 Specification, which for this implementation is a constant value.
 /// For example, `Transitional_Processing` is always `false`.
 ///
-@inlinable @inline(__always)
+ @inline(__always)
 internal func FixedParameter(_ value: Bool) -> Bool { value }
 
 extension IDNA {
 
   /// Performs IDNA compatibility processing, as defined by https://www.unicode.org/reports/tr46/#Processing
   ///
-  @usableFromInline
+  
   internal static func process<Source>(
     utf8 source: Source, useSTD3ASCIIRules: Bool,
     writer: (_ buffer: ArraySlice<Unicode.Scalar>, _ needsTrailingDot: Bool) -> Bool
@@ -448,36 +446,36 @@ extension IDNA {
   /// Should any stage of processing encounter an error (for example, if the source contains invalid UTF-8,
   /// or disallowed codepoints), the iterator will terminate and its `hasError` flag will be set.
   ///
-  @usableFromInline
+  
   internal struct _MappedAndNormalized<UTF8Bytes>: IteratorProtocol
   where UTF8Bytes: IteratorProtocol, UTF8Bytes.Element == UInt8 {
 
-    @usableFromInline
+    
     internal private(set) var hasError = false
 
     // Private state.
 
-    @usableFromInline
+    
     internal private(set) var _state = _State.decodeFromSource
 
-    @usableFromInline
+    
     internal private(set) var _source: UTF8Bytes
 
-    @usableFromInline
+    
     internal private(set) var _decoder = UTF8()
 
-    @usableFromInline
+    
     internal private(set) var _normalizationBuffer = ""
 
-    @usableFromInline
+    
     internal private(set) var _nfcIterator: Optional<NFCIterator> = .none
 
-    @inlinable
+    
     internal init(source: UTF8Bytes) {
       self._source = source
     }
 
-    @usableFromInline
+    
     internal enum _State {
       case decodeFromSource
       case map(Unicode.Scalar)
@@ -486,7 +484,7 @@ extension IDNA {
       case emitNormalized
     }
 
-    @inlinable
+    
     internal mutating func next() -> Unicode.Scalar? {
       while true {
         switch _state {
@@ -581,7 +579,7 @@ extension IDNA {
   }
 }
 
-@usableFromInline
+
 internal let _idna_db = CodePointDatabase<IDNAMappingData>(
   asciiData: _idna_map_ascii,
   bmpIndex: _idna_map_bmp_index,
@@ -593,14 +591,14 @@ extension IDNA {
 
   /// The result of mapping a scalar from the source contents.
   ///
-  @usableFromInline
+  
   internal enum MappedScalar {
     case single(Unicode.Scalar)
     case multiple(ReplacementsTable.Index)
     case ignored
     case disallowed
 
-    @inlinable
+    
     internal static func resolve(_ mapping: IDNAMappingData.UnicodeData.Mapping?, at offset: UInt32) -> MappedScalar {
       switch mapping {
       case .single(let single):
@@ -621,7 +619,7 @@ extension IDNA {
   ///
   /// The mapping is always performed with `Transitional_Processing=false` and `UseSTD3ASCIIRules=false`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static func mapScalar(_ scalar: Unicode.Scalar) -> MappedScalar {
 
     switch _idna_db[scalar] {
@@ -662,7 +660,7 @@ extension IDNA {
   /// if `useSTD3ASCIIRules` is `false`. STD3 rules are more restrictive, so turning them off
   /// means to be more lenient.
   ///
-  @inlinable
+  
   internal static func _isValidForDomainNT(
     _ scalar: Unicode.Scalar, useSTD3ASCIIRules: Bool
   ) -> Bool {
@@ -692,7 +690,7 @@ extension IDNA {
 
 extension Unicode.Scalar {
 
-  @inlinable
+  
   internal init(_unchecked v: UInt32) {
     self = unsafeBitCast(v, to: Unicode.Scalar.self)
   }
@@ -716,7 +714,7 @@ extension IDNA {
   /// due to a label separator, or whether it is the remainder. This can be used to write label separators at
   /// the appropriate locations and hence reconstruct the full, normalized domain.
   ///
-  @inlinable
+  
   internal static func _breakLabels<Scalars>(
     consuming source: inout Scalars,
     checkSourceError: (Scalars) -> Bool = { _ in false },
@@ -753,7 +751,7 @@ extension IDNA {
   /// If the given buffer contains a Punycode-encoded domain label, decodes it in-place.
   /// A `nil` result means failure (e.g. nonsense Punycode).
   ///
-  @inlinable
+  
   internal static func _decodePunycodeIfNeeded<Buffer>(
     _ buffer: inout Buffer
   ) -> (count: Int, wasDecoded: Bool)?
@@ -776,7 +774,7 @@ extension IDNA {
 // --------------------------------------------
 
 
-@usableFromInline
+
 internal let _validation_db = CodePointDatabase<IDNAValidationData>(
   asciiData: _idna_validate_ascii,
   bmpIndex: _idna_validate_bmp_index,
@@ -786,20 +784,20 @@ internal let _validation_db = CodePointDatabase<IDNAValidationData>(
 
 extension IDNA {
 
-  @usableFromInline
+  
   internal struct DomainValidationState {
 
-    @usableFromInline
+    
     internal var isBidiDomain = false
 
-    @usableFromInline
+    
     internal var hasBidiFailure = false
 
-    @inlinable
+    
     internal init() {
     }
 
-    @inlinable
+    
     internal func hasFailure() -> Bool {
       if isBidiDomain {
         return hasBidiFailure
@@ -808,7 +806,7 @@ extension IDNA {
     }
   }
 
-  @usableFromInline
+  
   enum Bidi_LabelDirection {
     case LTR
     case RTL
@@ -840,7 +838,7 @@ extension IDNA {
   ///                                 If this parameter is `true`, code-points with the status `disallowed_STD3_valid`
   ///                                 will be considered **disallowed**; if `false`, they are considered **valid**.
   ///
-  @inlinable
+  
   internal static func _validate<Label>(
     label: Label, isKnownMappedAndNormalized: Bool, useSTD3ASCIIRules: Bool, state: inout DomainValidationState
   ) -> Bool where Label: BidirectionalCollection, Label.Element == UnicodeScalar {
@@ -1055,7 +1053,7 @@ extension IDNA {
 
   /// Checks contextual rules for `U+200C ZERO WIDTH NON-JOINER`.
   ///
-  @inlinable
+  
   internal static func _validateContextOfZWNJ<Label>(
     at joinerIndex: Label.Index, in label: Label
   ) -> Bool where Label: BidirectionalCollection, Label.Element == UnicodeScalar {

@@ -14,7 +14,7 @@
 
 /// A container holding a value which may be of 2 possible types.
 ///
-@usableFromInline
+
 internal enum Either<Left, Right> {
   case left(Left)
   case right(Right)
@@ -22,7 +22,7 @@ internal enum Either<Left, Right> {
 
 extension Either {
 
-  @inlinable
+  
   internal func map<NewLeft, NewRight>(
     left transformLeft: (Left) -> NewLeft,
     right transformRight: (Right) -> NewRight
@@ -38,7 +38,7 @@ extension Either where Left == Right {
 
   /// Returns the value held by this container.
   ///
-  @inlinable
+  
   internal func get() -> Left {
     switch self {
     case .left(let value): return value

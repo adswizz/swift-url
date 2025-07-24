@@ -29,28 +29,28 @@ extension IDNAValidationData {
 
     public var storage: UInt8
 
-    @inlinable
+    
     public init(storage: UInt8) {
       self.storage = storage
     }
 
     // Reading and writing properties.
 
-    @inlinable
+    
     public var bidiInfo: BidiInfo {
       // Bidi_Class gets the low 3 bits.
       get { BidiInfo(value: storage & 0b0000_0111) }
       set { storage = (storage & ~0b0000_0111) | newValue.value }
     }
 
-    @inlinable
+    
     public var joiningType: JoiningType {
       // Joining_Type gets the next 3 bits.
       get { JoiningType(value: (storage & 0b0011_1000) &>> 3) }
       set { storage = (storage & ~0b0011_1000) | (newValue.value &<< 3) }
     }
 
-    @inlinable
+    
     public var isVirama: Bool {
       // The next bit marks the 61 code-points with CCC=virama.
       // Having this here means we can avoid a lookup in the standard library's data tables.
@@ -58,7 +58,7 @@ extension IDNAValidationData {
       set { storage = newValue ? (storage | 0b0100_0000) : (storage & ~0b0100_0000) }
     }
 
-    @inlinable
+    
     public var isMark: Bool {
       // The final bit is to mark the ~2000 code-points with General_Category=Mark.
       // Having this here means we can avoid a lookup in the standard library's data tables.
@@ -68,7 +68,7 @@ extension IDNAValidationData {
 
     // Creation.
 
-    @inlinable
+    
     internal init(bidiInfo: BidiInfo, joiningType: JoiningType, isVirama: Bool, isMark: Bool) {
       self.storage = 0
       self.bidiInfo = bidiInfo
@@ -84,23 +84,23 @@ extension IDNAValidationData.ValidationFlags {
   // swift-format-ignore
   public struct BidiInfo: Equatable {
 
-    @inlinable public static var L: Self                  { Self(value: 0) }
-    @inlinable public static var RorAL: Self              { Self(value: 1) }
-    @inlinable public static var AN: Self                 { Self(value: 2) }
-    @inlinable public static var EN: Self                 { Self(value: 3) }
-    @inlinable public static var ESorCSorETorONorBN: Self { Self(value: 4) }
-    @inlinable public static var NSM: Self                { Self(value: 5) }
-    @inlinable public static var disallowed: Self         { Self(value: 6) }
+     public static var L: Self                  { Self(value: 0) }
+     public static var RorAL: Self              { Self(value: 1) }
+     public static var AN: Self                 { Self(value: 2) }
+     public static var EN: Self                 { Self(value: 3) }
+     public static var ESorCSorETorONorBN: Self { Self(value: 4) }
+     public static var NSM: Self                { Self(value: 5) }
+     public static var disallowed: Self         { Self(value: 6) }
 
-    @usableFromInline
+    
     internal var value: UInt8
 
-    @inlinable
+    
     init(value: UInt8) {
       self.value = value
     }
 
-    @inlinable
+    
     public static func == (lhs: Self, rhs: Self) -> Bool {
       lhs.value == rhs.value
     }
@@ -109,21 +109,21 @@ extension IDNAValidationData.ValidationFlags {
   // swift-format-ignore
   public struct JoiningType: Equatable {
 
-    @inlinable public static var other: Self { Self(value: 0) }
-    @inlinable public static var T: Self     { Self(value: 1) }
-    @inlinable public static var D: Self     { Self(value: 2) }
-    @inlinable public static var L: Self     { Self(value: 3) }
-    @inlinable public static var R: Self     { Self(value: 4) }
+     public static var other: Self { Self(value: 0) }
+     public static var T: Self     { Self(value: 1) }
+     public static var D: Self     { Self(value: 2) }
+     public static var L: Self     { Self(value: 3) }
+     public static var R: Self     { Self(value: 4) }
 
-    @usableFromInline
+    
     internal var value: UInt8
 
-    @inlinable
+    
     init(value: UInt8) {
       self.value = value
     }
 
-    @inlinable
+    
     public static func == (lhs: Self, rhs: Self) -> Bool {
       lhs.value == rhs.value
     }

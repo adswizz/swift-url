@@ -24,13 +24,13 @@
 // --------------------------------------------
 
 
-@usableFromInline
+
 internal protocol IPAddressParserCallback {
   mutating func validationError(ipv6 error: IPv6Address.ParserError)
   mutating func validationError(ipv4 error: IPv4Address.ParserError)
 }
 
-@usableFromInline
+
 internal struct IgnoreIPAddressParserErrors: IPAddressParserCallback {
 
   #if DEBUG
@@ -39,13 +39,13 @@ internal struct IgnoreIPAddressParserErrors: IPAddressParserCallback {
     let _tsanBugWorkaround = true
   #endif
 
-  @inlinable
+  
   internal init() {}
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func validationError(ipv6 error: IPv6Address.ParserError) {}
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func validationError(ipv4 error: IPv4Address.ParserError) {}
 }
 
@@ -110,10 +110,10 @@ public enum OctetArrangement {
   case binary
 
   /// A synonym for ``numeric``.
-  @inlinable public static var hostOrder: Self { return .numeric }
+   public static var hostOrder: Self { return .numeric }
 
   /// A synonym for ``binary``.
-  @inlinable public static var networkOrder: Self { return .binary }
+   public static var networkOrder: Self { return .binary }
 }
 
 
@@ -310,7 +310,7 @@ public struct IPv6Address {
   /// - ``IPv6Address/init(_:)``
   /// - ``IPv6Address/init(pieces:_:)``
   ///
-  @inlinable
+  
   public init(octets: Octets = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) {
     self.octets = octets
   }
@@ -347,7 +347,7 @@ public struct IPv6Address {
   /// - ``IPv6Address/init(_:)``
   /// - ``IPv6Address/init(octets:)``
   ///
-  @inlinable
+  
   public init(pieces: Pieces, _ octetArrangement: OctetArrangement) {
     self.init()
     self[pieces: octetArrangement] = pieces
@@ -391,7 +391,7 @@ public struct IPv6Address {
   ///
   /// - ``IPv6Address/octets-swift.property``
   ///
-  @inlinable
+  
   public subscript(pieces octetArrangement: OctetArrangement) -> Pieces {
     get {
       let networkOrder = withUnsafeBytes(of: octets) { $0.load(as: Pieces.self) }
@@ -429,7 +429,7 @@ public struct IPv6Address {
 
 extension IPv6Address: Equatable, Hashable, LosslessStringConvertible {
 
-  @inlinable
+  
   public static func == (lhs: Self, rhs: Self) -> Bool {
     return withUnsafeBytes(of: lhs.octets) { lhsBytes in
       return withUnsafeBytes(of: rhs.octets) { rhsBytes in
@@ -438,12 +438,12 @@ extension IPv6Address: Equatable, Hashable, LosslessStringConvertible {
     }
   }
 
-  @inlinable
+  
   public func hash(into hasher: inout Hasher) {
     withUnsafeBytes(of: octets) { hasher.combine(bytes: $0) }
   }
 
-  @inlinable
+  
   public var description: String {
     return serialized
   }
@@ -504,7 +504,7 @@ extension IPv6Address {
   ///
   /// - ``IPv6Address/serialized``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<StringType>(_ description: StringType) where StringType: StringProtocol {
     if let result = description._withContiguousUTF8({ IPv6Address(utf8: $0) }) {
       self = result
@@ -544,7 +544,7 @@ extension IPv6Address {
   /// - ``IPv6Address/serialized``
   /// - ``IPv6Address/init(octets:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<UTF8Bytes>(utf8: UTF8Bytes) where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
     var callback = IgnoreIPAddressParserErrors()
     let _parsed =
@@ -560,7 +560,7 @@ extension IPv6Address {
 
 extension IPv6Address {
 
-  @inlinable
+  
   internal static func parse<UTF8Bytes, Callback>(
     utf8: UTF8Bytes, callback: inout Callback
   ) -> Self? where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8, Callback: IPAddressParserCallback {
@@ -692,37 +692,37 @@ extension IPv6Address {
     }
   }
 
-  @usableFromInline
+  
   internal struct ParserError {
 
-    @usableFromInline
+    
     internal let errorCode: UInt8
 
-    @inlinable
+    
     internal init(errorCode: UInt8) {
       self.errorCode = errorCode
     }
 
     /// Empty input.
-    @inlinable internal static var emptyInput: Self { Self(errorCode: 1) }
+     internal static var emptyInput: Self { Self(errorCode: 1) }
     /// Unexpected lone ':' at start of address.
-    @inlinable internal static var unexpectedLeadingColon: Self { Self(errorCode: 2) }
+     internal static var unexpectedLeadingColon: Self { Self(errorCode: 2) }
     /// Unexpected lone ':' at end of address.
-    @inlinable internal static var unexpectedTrailingColon: Self { Self(errorCode: 3) }
+     internal static var unexpectedTrailingColon: Self { Self(errorCode: 3) }
     /// Unexpected '.' in address segment.
-    @inlinable internal static var unexpectedPeriod: Self { Self(errorCode: 4) }
+     internal static var unexpectedPeriod: Self { Self(errorCode: 4) }
     /// Unexpected character after address segment.
-    @inlinable internal static var unexpectedCharacter: Self { Self(errorCode: 5) }
+     internal static var unexpectedCharacter: Self { Self(errorCode: 5) }
     /// Too many pieces in address.
-    @inlinable internal static var tooManyPieces: Self { Self(errorCode: 6) }
+     internal static var tooManyPieces: Self { Self(errorCode: 6) }
     /// Not enough pieces in address.
-    @inlinable internal static var notEnoughPieces: Self { Self(errorCode: 7) }
+     internal static var notEnoughPieces: Self { Self(errorCode: 7) }
     /// Multiple compressed pieces in address.
-    @inlinable internal static var multipleCompressedPieces: Self { Self(errorCode: 8) }
+     internal static var multipleCompressedPieces: Self { Self(errorCode: 8) }
     /// Invalid position for embedded IPv4 address
-    @inlinable internal static var invalidPositionForIPv4Address: Self { Self(errorCode: 9) }
+     internal static var invalidPositionForIPv4Address: Self { Self(errorCode: 9) }
     /// Embedded IPv4 address is invalid.
-    @inlinable internal static var invalidIPv4Address: Self { Self(errorCode: 10) }
+     internal static var invalidIPv4Address: Self { Self(errorCode: 10) }
   }
 }
 
@@ -767,7 +767,7 @@ extension IPv6Address {
     }
   }
 
-  @usableFromInline
+  
   internal var serializedDirect: (buffer: (UInt64, UInt64, UInt64, UInt64, UInt64), count: UInt8) {
 
     // Maximum length of an IPv6 address = 39 bytes.
@@ -1097,7 +1097,7 @@ public struct IPv4Address {
 
 extension IPv4Address: Equatable, Hashable, LosslessStringConvertible {
 
-  @inlinable
+  
   public static func == (lhs: Self, rhs: Self) -> Bool {
     return withUnsafeBytes(of: lhs.octets) { lhsBytes in
       return withUnsafeBytes(of: rhs.octets) { rhsBytes in
@@ -1106,7 +1106,7 @@ extension IPv4Address: Equatable, Hashable, LosslessStringConvertible {
     }
   }
 
-  @inlinable
+  
   public func hash(into hasher: inout Hasher) {
     withUnsafeBytes(of: octets) { hasher.combine(bytes: $0) }
   }
@@ -1187,7 +1187,7 @@ extension IPv4Address {
   ///
   /// - ``IPv4Address/serialized``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<StringType>(_ description: StringType) where StringType: StringProtocol {
     if let result = description._withContiguousUTF8({ IPv4Address(utf8: $0) }) {
       self = result
@@ -1226,7 +1226,7 @@ extension IPv4Address {
   ///
   /// - ``IPv4Address/serialized``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<UTF8Bytes>(utf8: UTF8Bytes) where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
     var callback = IgnoreIPAddressParserErrors()
     let _parsed =
@@ -1242,7 +1242,7 @@ extension IPv4Address {
 
 extension IPv4Address {
 
-  @inlinable
+  
   internal static func parse<UTF8Bytes, Callback>(
     utf8: UTF8Bytes, callback: inout Callback
   ) -> IPv4Address? where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8, Callback: IPAddressParserCallback {
@@ -1352,35 +1352,35 @@ extension IPv4Address {
     }
   }
 
-  @usableFromInline
+  
   internal struct ParserError {
 
-    @usableFromInline
+    
     internal let errorCode: UInt8
 
-    @inlinable
+    
     internal init(errorCode: UInt8) {
       self.errorCode = errorCode
     }
 
     /// Empty input.
-    @inlinable internal static var emptyInput: Self { Self(errorCode: 1) }
+     internal static var emptyInput: Self { Self(errorCode: 1) }
     /// Piece begins with invalid character.
-    @inlinable internal static var pieceBeginsWithInvalidCharacter: Self { Self(errorCode: 2) }
+     internal static var pieceBeginsWithInvalidCharacter: Self { Self(errorCode: 2) }
     /// Piece contains invalid character for radix.
-    @inlinable internal static var pieceContainsInvalidCharacterForRadix: Self { Self(errorCode: 3) }
+     internal static var pieceContainsInvalidCharacterForRadix: Self { Self(errorCode: 3) }
     /// Unexpected character at end of address.
-    @inlinable internal static var unexpectedTrailingCharacter: Self { Self(errorCode: 4) }
+     internal static var unexpectedTrailingCharacter: Self { Self(errorCode: 4) }
     /// Invalid IPv4 address segment. Unexpected character.
-    @inlinable internal static var invalidCharacter: Self { Self(errorCode: 5) }
+     internal static var invalidCharacter: Self { Self(errorCode: 5) }
     /// Piece overflows.
-    @inlinable internal static var pieceOverflows: Self { Self(errorCode: 6) }
+     internal static var pieceOverflows: Self { Self(errorCode: 6) }
     /// Address overflows
-    @inlinable internal static var addressOverflows: Self { Self(errorCode: 7) }
+     internal static var addressOverflows: Self { Self(errorCode: 7) }
     /// Too many pieces in address.
-    @inlinable internal static var tooManyPieces: Self { Self(errorCode: 8) }
+     internal static var tooManyPieces: Self { Self(errorCode: 8) }
     /// Incorrect number of pieces in address.
-    @inlinable internal static var notEnoughPieces: Self { Self(errorCode: 9) }
+     internal static var notEnoughPieces: Self { Self(errorCode: 9) }
   }
 }
 
@@ -1405,7 +1405,7 @@ extension IPv4Address {
   ///
   /// - ``IPv4Address/serialized``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<StringType>(dottedDecimal string: StringType) where StringType: StringProtocol {
     if let result = string._withContiguousUTF8({ IPv4Address(dottedDecimalUTF8: $0) }) {
       self = result
@@ -1444,7 +1444,7 @@ extension IPv4Address {
   ///
   /// - ``IPv4Address/serialized``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<UTF8Bytes>(dottedDecimalUTF8 utf8: UTF8Bytes) where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
     let _parsed =
       utf8.withContiguousStorageIfAvailable {
@@ -1456,7 +1456,7 @@ extension IPv4Address {
     self = parsed
   }
 
-  @inlinable
+  
   internal static func parseDottedDecimal<UTF8Bytes>(
     utf8: UTF8Bytes
   ) -> IPv4Address? where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -1537,7 +1537,7 @@ extension IPv4Address {
     }
   }
 
-  @usableFromInline
+  
   internal var serializedDirect: (buffer: (UInt64, UInt64), count: UInt8) {
 
     // The maximum length of an IPv4 address in decimal notation ("XXX.XXX.XXX.XXX") is 15 bytes.

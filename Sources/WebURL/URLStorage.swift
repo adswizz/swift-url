@@ -21,10 +21,10 @@
 /// in addition to their usual parameters. This allows replacing code-units and structure in a single operation,
 /// which can help ensure the two stay in sync.
 ///
-@usableFromInline
+
 internal struct URLStorage {
 
-  @usableFromInline
+  
   internal var codeUnits: ManagedArrayBuffer<Header, UInt8>
 
   /// The type used to represent dimensions of the URL string and its components.
@@ -33,7 +33,7 @@ internal struct URLStorage {
   /// Similarly, the size may be adjusted down to reduce overheads, but operations which would cause
   /// the URL to exceed the maximum size will fail.
   ///
-  @usableFromInline
+  
   internal typealias SizeType = UInt32
 
   /// The maximum length of a URL string.
@@ -42,7 +42,7 @@ internal struct URLStorage {
   /// > Note:
   /// > This value must not exceed `Int.max`.
   ///
-  @inlinable
+  
   internal static var MaxSize: SizeType {
     if MemoryLayout<Int>.size == 4 {
       return SizeType(Int32.max)
@@ -65,7 +65,7 @@ internal struct URLStorage {
   ///   - structure:   The pre-calculated structure which describes the URL.
   ///   - initializer: A closure which writes the content of the URL string.
   ///
-  @inlinable
+  
   internal init(
     count: SizeType,
     structure: URLStructure<SizeType>,
@@ -91,7 +91,7 @@ extension URLStorage {
 
   /// The structure of this URL.
   ///
-  @inlinable
+  
   internal var structure: URLStructure<URLStorage.SizeType> {
     get { codeUnits.header.structure }
     _modify { yield &codeUnits.header.structure }
@@ -105,7 +105,7 @@ extension URLStorage {
 ///
 /// **Once Swift gains support for move operations, this value will no longer be required.**
 ///
-@usableFromInline
+
 internal let _tempStorage = URLStorage(
   count: 2,
   structure: URLStructure(
@@ -130,26 +130,26 @@ extension URLStorage {
   /// A `ManagedBufferHeader` for storing a `URLStructure`,
   /// with appropriately-sized `capacity` and `count` fields.
   ///
-  @usableFromInline
+  
   internal struct Header {
 
-    @usableFromInline
+    
     internal let _capacity: SizeType
 
-    @usableFromInline
+    
     internal var _count: SizeType
 
-    @usableFromInline
+    
     internal var structure: URLStructure<SizeType>
 
-    @inlinable
+    
     internal init(_count: SizeType, _capacity: SizeType, structure: URLStructure<SizeType>) {
       self._count = _count
       self._capacity = _capacity
       self.structure = structure
     }
 
-    @inlinable
+    
     internal init(emptyStorageFor structure: URLStructure<SizeType>) {
       self = .init(_count: 0, _capacity: 0, structure: structure)
     }
@@ -158,18 +158,18 @@ extension URLStorage {
 
 extension URLStorage.Header: ManagedBufferHeader {
 
-  @inlinable
+  
   internal var capacity: Int {
     return Int(_capacity)
   }
 
-  @inlinable
+  
   internal var count: Int {
     get { Int(_count) }
     set { _count = URLStorage.SizeType(truncatingIfNeeded: newValue) }
   }
 
-  @inlinable
+  
   internal func withCapacity(minimumCapacity: Int, maximumCapacity: Int) -> Self? {
     let newCapacity = URLStorage.SizeType(clamping: maximumCapacity)
     guard newCapacity >= minimumCapacity else {
@@ -187,7 +187,7 @@ extension URLStorage.Header: ManagedBufferHeader {
 
 extension Range where Bound == URLStorage.SizeType {
 
-  @inlinable
+  
   internal func toCodeUnitsIndices() -> Range<Int> {
     Range<Int>(uncheckedBounds: (Int(lowerBound), Int(upperBound)))
   }
@@ -195,7 +195,7 @@ extension Range where Bound == URLStorage.SizeType {
 
 extension Range where Bound == Int {
 
-  @inlinable
+  
   internal func toURLStorageIndices() -> Range<URLStorage.SizeType> {
     // This should, in theory, only produce one trap. Actual results may vary.
     // https://github.com/apple/swift/issues/62262
@@ -211,12 +211,12 @@ extension Range where Bound == Int {
 
 extension ManagedArrayBuffer where Header == URLStorage.Header {
 
-  @inlinable
+  
   internal subscript(position: URLStorage.SizeType) -> Element {
     self[Index(position)]
   }
 
-  @inlinable
+  
   internal subscript(bounds: Range<URLStorage.SizeType>) -> Slice<Self> {
     Slice(base: self, bounds: bounds.toCodeUnitsIndices())
   }
@@ -250,7 +250,7 @@ extension URLStorage {
   ///            Since this is a code-unit replacement and does not validate semantics,
   ///            this operation only fails if the resulting URL would exceed `URLStorage.MaxSize`.
   ///
-  @inlinable
+  
   internal mutating func replaceSubrange(
     _ subrange: Range<SizeType>,
     withUninitializedSpace newElementCount: SizeType,
@@ -288,7 +288,7 @@ extension URLStorage {
   ///   - subrange:     The code-units to remove
   ///   - newStructure: The pre-calculated structure of the URL string after removing the code-units.
   ///
-  @inlinable
+  
   internal mutating func removeSubrange(
     _ subrange: Range<URLStorage.SizeType>,
     newStructure: URLStructure<URLStorage.SizeType>
@@ -306,13 +306,13 @@ extension URLStorage {
   /// A command object for replacing URL code-units.
   /// For use with `URLStorage.multiReplaceSubrange`.
   ///
-  @usableFromInline
+  
   internal struct ReplaceSubrangeOperation {
 
-    @usableFromInline
+    
     internal var range: Range<Int>
 
-    @usableFromInline
+    
     internal var replacementCount: Int
 
     // Unfortunately, because we store these closures, they must be @escaping.
@@ -320,10 +320,10 @@ extension URLStorage {
     // and make the enclosing struct (and collection of structs) all be non-escaping too.
     // Rust can express that kind of lifetime dependency, but Swift cannot (yet?).
 
-    @usableFromInline
+    
     internal var writer: (inout UnsafeMutableBufferPointer<UInt8>) -> Int
 
-    @inlinable
+    
     internal init(
       subrange: Range<SizeType>,
       replacementCount: SizeType,
@@ -336,7 +336,7 @@ extension URLStorage {
 
     /// See `URLStorage.replaceSubrange`
     ///
-    @inlinable
+    
     internal static func replace(
       _ subrange: Range<SizeType>,
       withCount replacementCount: SizeType,
@@ -352,7 +352,7 @@ extension URLStorage {
 
     /// See `URLStorage.removeSubrange`
     ///
-    @inlinable
+    
     internal static func remove(
       _ subrange: Range<SizeType>
     ) -> Self {
@@ -378,7 +378,7 @@ extension URLStorage {
   ///            Since this is a code-unit replacement and does not validate semantics,
   ///            this operation only fails if the resulting URL would exceed `URLStorage.MaxSize`.
   ///
-  @inlinable
+  
   internal mutating func multiReplaceSubrange<Operations>(
     _ operations: Operations,
     newStructure: URLStructure<SizeType>

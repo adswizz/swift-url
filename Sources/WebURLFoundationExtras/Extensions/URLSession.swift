@@ -16,7 +16,6 @@
 // and are (c) Apple Inc and the Swift project authors.
 
 import Foundation
-import WebURL
 
 #if canImport(FoundationNetworking)
   import FoundationNetworking

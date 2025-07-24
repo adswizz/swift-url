@@ -21,7 +21,7 @@
 /// A header for a managed buffer which includes `count` and `capacity` information.
 /// These values are set by `ManagedArrayBuffer` and should never be modified except by it.
 ///
-@usableFromInline
+
 internal protocol ManagedBufferHeader {
 
   /// The number of initialized elements stored in the allocation attached to this header.
@@ -86,13 +86,13 @@ internal protocol ManagedBufferHeader {
 ///   - The `capacity` is automatically set to the correct value when attaching a header to storage.
 ///   - Elements in the range `0..<count` are automatically deinitialized when the buffer is destroyed.
 ///
-@usableFromInline
+
 internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> {
 
-  @usableFromInline
+  
   internal final class _Storage: ManagedBuffer<Header, Element> {
 
-    @inlinable
+    
     internal static func newBuffer(minimumCapacity: Int, initialHeader: Header) -> Self {
       let buffer = Self.create(minimumCapacity: minimumCapacity) { unsafeBuffer in
         let actualCapacity = unsafeBuffer.capacity
@@ -108,7 +108,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
       return unsafeDowncast(buffer, to: Self.self)
     }
 
-    @inlinable
+    
     deinit {
       // Swift does not specialize generic classes (often? maybe? not sure, but it's flaky).
       // That means this deinit will never be eliminated, and everything we do here will be
@@ -122,7 +122,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
     }
   }
 
-  @usableFromInline
+  
   internal var _wrapped: _Storage
 
   /// Creates a new, uninitialized buffer with the given header.
@@ -130,14 +130,14 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   /// The new header's `count` is automatically set to `0`,
   /// and its `capacity` is set appropriately for the allocated storage.
   ///
-  @inlinable
+  
   internal init(minimumCapacity: Int, initialHeader: Header) {
     self._wrapped = _Storage.newBuffer(minimumCapacity: minimumCapacity, initialHeader: initialHeader)
   }
 
   /// The stored `Header` instance.
   ///
-  @inlinable
+  
   internal var header: Header {
     get { withUnsafePointerToHeader { $0.pointee } }
     _modify {
@@ -149,14 +149,14 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
 
   /// The number of elements that have been initialized in this buffer.
   ///
-  @inlinable
+  
   internal var count: Int {
     withUnsafePointerToHeader { $0.pointee.count }
   }
 
   /// The number of elements that can be stored in this buffer.
   ///
-  @inlinable
+  
   internal var capacity: Int {
     withUnsafePointerToHeader { $0.pointee.capacity }
   }
@@ -165,7 +165,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - Note: This pointer is valid only for the duration of the call to `body`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func withUnsafePointerToHeader<R>(
     _ body: (UnsafePointer<Header>) throws -> R
   ) rethrows -> R {
@@ -176,7 +176,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - Note: This pointer is valid only for the duration of the call to `body`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func withUnsafeMutablePointerToHeader<R>(
     _ body: (UnsafeMutablePointer<Header>) throws -> R
   ) rethrows -> R {
@@ -189,7 +189,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - Note: This pointer is valid only for the duration of the call to `body`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func withUnsafePointerToElements<R>(
     _ body: (UnsafePointer<Element>) throws -> R
   ) rethrows -> R {
@@ -200,7 +200,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - Note: This pointer is valid only for the duration of the call to `body`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func withUnsafeMutablePointerToElements<R>(
     _ body: (UnsafeMutablePointer<Element>) throws -> R
   ) rethrows -> R {
@@ -211,7 +211,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - Note: These pointers are valid only for the duration of the call to `body`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func withUnsafePointers<R>(
     _ body: (UnsafePointer<Header>, UnsafePointer<Element>) throws -> R
   ) rethrows -> R {
@@ -222,7 +222,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - Note: These pointers are valid only for the duration of the call to `body`.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func withUnsafeMutablePointers<R>(
     _ body: (UnsafeMutablePointer<Header>, UnsafeMutablePointer<Element>) throws -> R
   ) rethrows -> R {
@@ -233,7 +233,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
 
   /// Whether or not this buffer is known to be uniquely-referenced.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func isKnownUniqueReference() -> Bool {
     return isKnownUniquelyReferenced(&_wrapped)
   }
@@ -245,7 +245,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - precondition: The given capacity must be sufficient to store all of this buffer's contents.
   ///
-  @inlinable
+  
   internal mutating func moveToNewBuffer(minimumCapacity: Int) -> Self {
     let elementCount = count
     precondition(minimumCapacity >= elementCount)
@@ -270,7 +270,7 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
   ///
   /// - precondition: The given capacity must be sufficient to store all of this buffer's contents.
   ///
-  @inlinable
+  
   internal func copyToNewBuffer(minimumCapacity: Int) -> Self {
     let elementCount = count
     precondition(minimumCapacity >= elementCount)
@@ -310,10 +310,10 @@ internal struct AltManagedBufferReference<Header: ManagedBufferHeader, Element> 
 /// - No allocation shrinking, although allocations produced by copy-on-write
 ///   (including no-op operations such as `reserveCapacity(0)`) will occupy the smallest possible space.
 ///
-@usableFromInline
+
 internal struct ManagedArrayBuffer<Header: ManagedBufferHeader, Element> {
 
-  @usableFromInline
+  
   internal var _storage: AltManagedBufferReference<Header, Element>
 
   /// Creates a new `ManagedArrayBuffer` with the given minimum capacity and header.
@@ -321,12 +321,12 @@ internal struct ManagedArrayBuffer<Header: ManagedBufferHeader, Element> {
   /// The new header's `count` is automatically set to `0`,
   /// and its `capacity` is set appropriately for the allocated storage.
   ///
-  @inlinable
+  
   internal init(minimumCapacity: Int, initialHeader: Header) {
     self._storage = .init(minimumCapacity: minimumCapacity, initialHeader: initialHeader)
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func ensureUnique() {
     if !_storage.isKnownUniqueReference() {
       _storage = _storage.copyToNewBuffer(minimumCapacity: count)
@@ -336,7 +336,7 @@ internal struct ManagedArrayBuffer<Header: ManagedBufferHeader, Element> {
 
   /// The stored `Header` instance.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal var header: Header {
     get {
       return _storage.header
@@ -355,7 +355,7 @@ extension ManagedArrayBuffer {
   /// If the buffer already has sufficient capacity, calling this function will also ensure
   /// that it has a unique reference to its storage.
   ///
-  @inlinable
+  
   internal mutating func reserveCapacity(_ minimumCapacity: Int) {
     let isUnique = _storage.isKnownUniqueReference()
     if _slowPath(!isUnique || _storage.capacity < minimumCapacity) {
@@ -385,7 +385,7 @@ extension ManagedArrayBuffer {
   ///
   /// - returns: The collection's new `endIndex`.
   ///
-  @discardableResult @inlinable
+  @discardableResult 
   internal mutating func unsafeAppend(
     uninitializedCapacity addedCapacity: Int,
     initializingWith initializer: (inout UnsafeMutableBufferPointer<Element>) -> Int
@@ -406,18 +406,18 @@ extension ManagedArrayBuffer {
     return newCount
   }
 
-  @usableFromInline
+  
   internal struct _StorageHolder: BufferContainer {
 
-    @usableFromInline
+    
     internal var bufferRef: AltManagedBufferReference<Header, Element>
 
-    @inlinable
+    
     internal init(bufferRef: AltManagedBufferReference<Header, Element>) {
       self.bufferRef = bufferRef
     }
 
-    @inlinable
+    
     internal mutating func withUnsafeMutablePointerToElements<R>(
       _ body: (UnsafeMutablePointer<Element>) throws -> R
     ) rethrows -> R {
@@ -444,7 +444,7 @@ extension ManagedArrayBuffer {
   ///
   /// - returns: The indices of the inserted elements.
   ///
-  @discardableResult @inlinable
+  @discardableResult 
   internal mutating func unsafeReplaceSubrange(
     _ subrange: Range<Index>,
     withUninitializedCapacity newSubrangeCount: Int,
@@ -492,7 +492,7 @@ extension ManagedArrayBuffer {
   ///
   /// - returns: The index corresponding to `subrange.upperBound` after truncation.
   ///
-  @discardableResult @inlinable
+  @discardableResult 
   internal mutating func unsafeTruncate(
     _ subrange: Range<Index>, _ body: (inout UnsafeMutableBufferPointer<Element>) -> Int
   ) -> Index {
@@ -524,39 +524,39 @@ extension ManagedArrayBuffer {
 
 extension ManagedArrayBuffer: RandomAccessCollection {
 
-  @usableFromInline typealias Index = Int
+   typealias Index = Int
 
-  @inlinable
+  
   internal var startIndex: Index {
     0
   }
 
-  @inlinable
+  
   internal var endIndex: Index {
     _storage.count
   }
 
-  @inlinable
+  
   internal var count: Index {
     _storage.count
   }
 
-  @inlinable
+  
   internal func index(after i: Index) -> Index {
     i &+ 1
   }
 
-  @inlinable
+  
   internal func index(before i: Index) -> Index {
     i &- 1
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func withContiguousStorageIfAvailable<R>(_ body: (UnsafeBufferPointer<Element>) throws -> R) rethrows -> R? {
     try withUnsafeBufferPointer(body)
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func withContiguousMutableStorageIfAvailable<R>(
     _ body: (inout UnsafeMutableBufferPointer<Element>) throws -> R
   ) rethrows -> R? {
@@ -566,7 +566,7 @@ extension ManagedArrayBuffer: RandomAccessCollection {
 
 extension ManagedArrayBuffer: MutableCollection {
 
-  @inlinable
+  
   internal subscript(position: Index) -> Element {
     get {
       precondition(position >= startIndex && position < endIndex, "Index out of bounds")
@@ -586,7 +586,7 @@ extension ManagedArrayBuffer: MutableCollection {
 
 extension ManagedArrayBuffer {
 
-  @discardableResult @inlinable
+  @discardableResult 
   internal mutating func replaceSubrange<C>(
     _ subrange: Range<Index>, with newElements: C
   ) -> Range<Index> where C: Collection, Self.Element == C.Element {
@@ -595,7 +595,7 @@ extension ManagedArrayBuffer {
     }
   }
 
-  @discardableResult @inlinable
+  @discardableResult 
   internal mutating func append<S>(
     contentsOf newElements: S
   ) -> Range<Index> where S: Sequence, Self.Element == S.Element {
@@ -614,12 +614,12 @@ extension ManagedArrayBuffer {
     return Range(uncheckedBounds: (preAppendEnd, endIndex))
   }
 
-  @discardableResult @inlinable
+  @discardableResult 
   internal mutating func append(_ element: Element) -> Index {
     append(contentsOf: CollectionOfOne(element)).lowerBound
   }
 
-  @discardableResult @inlinable
+  @discardableResult 
   internal mutating func removeSubrange(_ subrange: Range<Index>) -> Index {
     unsafeTruncate(subrange) { buffer in
       buffer.baseAddress?.deinitialize(count: buffer.count)
@@ -632,7 +632,7 @@ extension ManagedArrayBuffer {
 
 extension ManagedArrayBuffer {
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func withUnsafeBufferPointer<R>(
     _ body: (UnsafeBufferPointer<Element>) throws -> R
   ) rethrows -> R {
@@ -641,7 +641,7 @@ extension ManagedArrayBuffer {
     }
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func withUnsafeMutableBufferPointer<R>(
     _ body: (inout UnsafeMutableBufferPointer<Element>) throws -> R
   ) rethrows -> R {
@@ -653,7 +653,7 @@ extension ManagedArrayBuffer {
     }
   }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func withUnsafeBufferPointer<R>(
     range: Range<Index>, _ block: (UnsafeBufferPointer<Element>) throws -> R
   ) rethrows -> R {

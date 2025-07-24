@@ -133,7 +133,7 @@ public protocol PercentEncodeSet {
 
 extension PercentEncodeSet where Substitutions == NoSubstitutions {
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public var substitutions: NoSubstitutions {
     NoSubstitutions()
   }
@@ -234,7 +234,7 @@ public protocol SubstitutionMap {
 
 extension SubstitutionMap {
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public func _canSkipDecoding(_ source: UnsafeBufferPointer<UInt8>) -> Bool {
     false
   }
@@ -280,15 +280,15 @@ extension SubstitutionMap {
 public struct LazilyPercentEncoded<Source, EncodeSet>: Collection, LazyCollectionProtocol
 where Source: Collection, Source.Element == UInt8, EncodeSet: PercentEncodeSet {
 
-  @usableFromInline
+  
   internal let source: Source
 
-  @usableFromInline
+  
   internal let encodeSet: EncodeSet
 
   public let startIndex: Index
 
-  @inlinable
+  
   internal init(source: Source, encodeSet: EncodeSet) {
     self.source = source
     self.encodeSet = encodeSet
@@ -302,30 +302,30 @@ where Source: Collection, Source.Element == UInt8, EncodeSet: PercentEncodeSet {
 
   public struct Index: Equatable, Comparable {
 
-    @usableFromInline
+    
     internal var sourceIndex: Source.Index
 
-    @usableFromInline
+    
     internal var encodedByteOffset: UInt8
 
-    @usableFromInline
+    
     internal var encodedByte: _EncodedByte
 
-    @inlinable
+    
     internal init(sourceIndex: Source.Index, sourceByte: UInt8, encodeSet: EncodeSet) {
       self.sourceIndex = sourceIndex
       self.encodedByteOffset = 0
       self.encodedByte = _EncodedByte(byte: sourceByte, encodeSet: encodeSet)
     }
 
-    @inlinable
+    
     internal init(endIndex: Source.Index) {
       self.sourceIndex = endIndex
       self.encodedByteOffset = 0
       self.encodedByte = _EncodedByte(_null: ())
     }
 
-    @inlinable
+    
     public static func < (lhs: Self, rhs: Self) -> Bool {
       // This uses 3 comparisons rather than 2, but generates smaller, faster code,
       // because most of the time we're testing that an index is < endIndex.
@@ -335,40 +335,40 @@ where Source: Collection, Source.Element == UInt8, EncodeSet: PercentEncodeSet {
       return lhs.sourceIndex == rhs.sourceIndex && lhs.encodedByteOffset < rhs.encodedByteOffset
     }
 
-    @inlinable
+    
     public static func == (lhs: Self, rhs: Self) -> Bool {
       lhs.sourceIndex == rhs.sourceIndex && lhs.encodedByteOffset == rhs.encodedByteOffset
     }
   }
 
-  @inlinable
+  
   public var endIndex: Index {
     Index(endIndex: source.endIndex)
   }
 
-  @inlinable
+  
   public var isEmpty: Bool {
     source.isEmpty
   }
 
-  @inlinable
+  
   public var underestimatedCount: Int {
     source.underestimatedCount
   }
 
-  @inlinable
+  
   public subscript(position: Index) -> UInt8 {
     position.encodedByte[position.encodedByteOffset]
   }
 
-  @inlinable
+  
   public func index(after i: Index) -> Index {
     var copy = i
     formIndex(after: &copy)
     return copy
   }
 
-  @inlinable
+  
   public func formIndex(after i: inout Index) {
     i.encodedByteOffset &+= 1
     if i.encodedByteOffset < i.encodedByte.count {
@@ -388,14 +388,14 @@ where Source: Collection, Source.Element == UInt8, EncodeSet: PercentEncodeSet {
 
 extension LazilyPercentEncoded: BidirectionalCollection where Source: BidirectionalCollection {
 
-  @inlinable
+  
   public func index(before i: Index) -> Index {
     var copy = i
     formIndex(before: &copy)
     return copy
   }
 
-  @inlinable
+  
   public func formIndex(before i: inout Index) {
     guard i.encodedByteOffset == 0 else {
       i.encodedByteOffset &-= 1
@@ -412,19 +412,19 @@ extension LazilyPercentEncoded: BidirectionalCollection where Source: Bidirectio
 
 /// A byte which has been encoded by a `PercentEncodeSet`.
 ///
-@usableFromInline
+
 internal struct _EncodedByte {
 
-  @usableFromInline
+  
   internal let byte: UInt8
 
-  @usableFromInline
+  
   internal let count: UInt8
 
-  @usableFromInline
+  
   internal let isEncodedOrSubstituted: Bool
 
-  @inlinable
+  
   internal init<EncodeSet>(byte: UInt8, encodeSet: EncodeSet) where EncodeSet: PercentEncodeSet {
     if let asciiChar = ASCII(byte), encodeSet.shouldPercentEncode(ascii: asciiChar.codePoint) == false {
       self.count = 1
@@ -442,14 +442,14 @@ internal struct _EncodedByte {
     }
   }
 
-  @inlinable
+  
   internal init(_null: Void) {
     self.byte = 0
     self.count = 1
     self.isEncodedOrSubstituted = false
   }
 
-  @inlinable
+  
   internal subscript(position: UInt8) -> UInt8 {
     if count == 1 {
       assert(position == 0, "Invalid index")
@@ -470,7 +470,7 @@ extension LazilyPercentEncoded {
   /// This is used when writing a URL string, as we want to not only write the percent-encoded contents,
   /// but determine whether or not percent-encoding was even necessary, in a single pass.
   ///
-  @inlinable
+  
   internal func write(to writer: (UnsafeBufferPointer<UInt8>) -> Void) -> Bool {
     var didEncode = false
     var i = startIndex
@@ -503,7 +503,7 @@ extension LazilyPercentEncoded {
   /// and not relied upon for safety (although it is acceptable to `fatalError` if the actual size differs
   /// from this expected size).
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal var unsafeEncodedLength: (count: UInt, needsEncoding: Bool) {
     var count: UInt = 0
     let needsEncoding = write { count &+= UInt($0.count) }
@@ -559,7 +559,7 @@ extension LazyCollectionProtocol where Element == UInt8 {
   ///   .elementsEqual("hello%2C+world%21".utf8) // ✅
   /// ```
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func percentEncoded<EncodeSet>(using encodeSet: EncodeSet) -> LazilyPercentEncoded<Elements, EncodeSet> {
     LazilyPercentEncoded(source: elements, encodeSet: encodeSet)
   }
@@ -587,7 +587,7 @@ extension LazyCollectionProtocol where Element == UInt8 {
   ///   .elementsEqual("hello%2C+world%21".utf8) // ✅
   /// ```
   ///
-  @inlinable @inline(__always) @_disfavoredOverload
+   @inline(__always) @_disfavoredOverload
   public func percentEncoded<EncodeSet>(
     using encodeSet: EncodeSet._Member
   ) -> LazilyPercentEncoded<Elements, EncodeSet> {
@@ -618,7 +618,7 @@ extension Collection where Element == UInt8 {
   /// bytes.percentEncodedString(using: .formEncoding) == "hello%2C+world%21" // ✅
   /// ```
   ///
-  @inlinable
+  
   public func percentEncodedString<EncodeSet: PercentEncodeSet>(using encodeSet: EncodeSet) -> String {
     withContiguousStorageIfAvailable {
       String(discontiguousUTF8: $0.boundsChecked.lazy.percentEncoded(using: encodeSet))
@@ -646,7 +646,7 @@ extension Collection where Element == UInt8 {
   /// bytes.percentEncodedString(using: .formEncoding) == "hello%2C+world%21" // ✅
   /// ```
   ///
-  @inlinable @_disfavoredOverload
+   @_disfavoredOverload
   public func percentEncodedString<EncodeSet: PercentEncodeSet>(using encodeSet: EncodeSet._Member) -> String {
     percentEncodedString(using: encodeSet.base)
   }
@@ -671,7 +671,7 @@ extension StringProtocol {
   /// "king of the 🦆s".percentEncoded(using: .formEncoding) // "king+of+the+%F0%9F%A6%86s"
   /// ```
   ///
-  @inlinable
+  
   public func percentEncoded<EncodeSet: PercentEncodeSet>(using encodeSet: EncodeSet) -> String {
     _withContiguousUTF8 { $0.percentEncodedString(using: encodeSet) }
   }
@@ -695,7 +695,7 @@ extension StringProtocol {
   /// "king of the 🦆s".percentEncoded(using: .formEncoding) // "king+of+the+%F0%9F%A6%86s"
   /// ```
   ///
-  @inlinable @_disfavoredOverload
+   @_disfavoredOverload
   public func percentEncoded<EncodeSet: PercentEncodeSet>(using encodeSet: EncodeSet._Member) -> String {
     percentEncoded(using: encodeSet.base)
   }
@@ -782,15 +782,15 @@ where Source: Collection, Source.Element == UInt8
 public struct LazilyPercentDecodedWithSubstitutions<Source, Substitutions>: Collection, LazyCollectionProtocol
 where Source: Collection, Source.Element == UInt8, Substitutions: SubstitutionMap {
 
-  @usableFromInline
+  
   internal let source: Source
 
-  @usableFromInline
+  
   internal let substitutions: Substitutions
 
   public let startIndex: Index
 
-  @inlinable
+  
   internal init(source: Source, substitutions: Substitutions) {
     self.source = source
     self.substitutions = substitutions
@@ -799,30 +799,30 @@ where Source: Collection, Source.Element == UInt8, Substitutions: SubstitutionMa
 
   public typealias Element = UInt8
 
-  @inlinable
+  
   public var endIndex: Index {
     Index(_endIndex: source.endIndex)
   }
 
-  @inlinable
+  
   public var isEmpty: Bool {
     source.isEmpty
   }
 
-  @inlinable
+  
   public subscript(position: Index) -> Element {
     assert(position != endIndex, "Attempt to read element at endIndex")
     return position.byte
   }
 
-  @inlinable
+  
   public func index(after i: Index) -> Index {
     assert(i != endIndex, "Attempt to advance endIndex")
     // Does not trap in release mode - just keeps returning 'endIndex'.
     return Index(at: i.sourceRange.upperBound, in: source, subsMap: substitutions)
   }
 
-  @inlinable
+  
   public func formIndex(after i: inout Index) {
     assert(i != endIndex, "Attempt to advance endIndex")
     // Does not trap in release mode - just keeps returning 'endIndex'.
@@ -836,26 +836,26 @@ where Source: Collection, Source.Element == UInt8, Substitutions: SubstitutionMa
     /// - 1 byte: non-encoded or substituted byte.
     /// - 3 bytes: percent-encoded byte.
     ///
-    @usableFromInline
+    
     internal let sourceRange: Range<Source.Index>
 
-    @usableFromInline
+    
     internal let byte: UInt8
 
-    @usableFromInline
+    
     internal let isDecodedOrUnsubstituted: Bool
 
     /// Creates an index referencing the given source collection's `endIndex`.
     /// This index's `decodedValue` is always 0. It is meaningless and should not be read.
     ///
-    @inlinable
+    
     internal init(_endIndex i: Source.Index) {
       self.sourceRange = Range(uncheckedBounds: (i, i))
       self.byte = 0
       self.isDecodedOrUnsubstituted = false
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal init(_unsubstituting value: UInt8, range: Range<Source.Index>, subsMap: Substitutions) {
       self.sourceRange = range
       if let unsub = ASCII(value).flatMap({ subsMap.unsubstitute(ascii: $0.codePoint) }) {
@@ -872,7 +872,7 @@ where Source: Collection, Source.Element == UInt8, Substitutions: SubstitutionMa
     ///
     /// The index which starts at `source.endIndex` is also given by `Index(endIndexOf:)`.
     ///
-    @inlinable
+    
     internal init(at i: Source.Index, in source: Source, subsMap: Substitutions) {
       // The successor of endIndex is endIndex.
       guard i < source.endIndex else {
@@ -907,17 +907,17 @@ where Source: Collection, Source.Element == UInt8, Substitutions: SubstitutionMa
       self.isDecodedOrUnsubstituted = true
     }
 
-    @inlinable
+    
     public static func == (lhs: Self, rhs: Self) -> Bool {
       lhs.sourceRange.lowerBound == rhs.sourceRange.lowerBound
     }
 
-    @inlinable
+    
     public static func < (lhs: Self, rhs: Self) -> Bool {
       lhs.sourceRange.lowerBound < rhs.sourceRange.lowerBound
     }
 
-    @inlinable
+    
     public static func > (lhs: Self, rhs: Self) -> Bool {
       lhs.sourceRange.lowerBound > rhs.sourceRange.lowerBound
     }
@@ -929,7 +929,7 @@ extension LazilyPercentDecodedWithSubstitutions.Index where Source: Bidirectiona
   /// Decodes the octet whose final code-unit precedes the given index in the given `source` collection.
   /// The index's predecessor may be obtained by creating another index ending at the index's `range.lowerBound`.
   ///
-  @inlinable
+  
   internal init(endingAt i: Source.Index, in source: Source, startIndex: Self, subsMap: Substitutions) {
     // The predecessor of startIndex is startIndex.
     guard i > source.startIndex else {
@@ -962,14 +962,14 @@ extension LazilyPercentDecodedWithSubstitutions.Index where Source: Bidirectiona
 
 extension LazilyPercentDecodedWithSubstitutions: BidirectionalCollection where Source: BidirectionalCollection {
 
-  @inlinable
+  
   public func index(before i: Index) -> Index {
     assert(i != startIndex, "Cannot decrement startIndex")
     // Does not trap in release mode - just keeps returning 'startIndex'.
     return Index(endingAt: i.sourceRange.lowerBound, in: source, startIndex: startIndex, subsMap: substitutions)
   }
 
-  @inlinable
+  
   public func formIndex(before i: inout Index) {
     assert(i != startIndex, "Cannot decrement startIndex")
     // Does not trap in release mode - just keeps returning 'startIndex'.
@@ -997,7 +997,7 @@ extension LazilyPercentDecodedWithSubstitutions {
   /// decoded.isByteDecodedOrUnsubstituted(at: idx) // true
   /// ```
   ///
-  @inlinable
+  
   public func isByteDecodedOrUnsubstituted(at i: Index) -> Bool {
     i.isDecodedOrUnsubstituted
   }
@@ -1021,7 +1021,7 @@ extension LazilyPercentDecodedWithSubstitutions {
   /// String(source[decoded.sourceIndices(at: idx)]) // "%65"
   /// ```
   ///
-  @inlinable
+  
   public func sourceIndices(at i: Index) -> Range<Source.Index> {
     i.sourceRange
   }
@@ -1058,7 +1058,7 @@ extension Collection where Element == UInt8 {
   ///   and every time you _do_ decode some data, you must consider the result to be **entirely unvalidated**,
   ///   even if the source contents were previously validated.
   ///
-  @inlinable
+  
   internal func percentDecodedString<Substitutions: SubstitutionMap>(substitutions: Substitutions) -> String {
     withContiguousStorageIfAvailable { sourceBytes in
       if substitutions._canSkipDecoding(sourceBytes) {
@@ -1071,7 +1071,7 @@ extension Collection where Element == UInt8 {
 
   // _StaticMember variant for pre-5.5 toolchains.
 
-  @inlinable @inline(__always) @_disfavoredOverload
+   @inline(__always) @_disfavoredOverload
   internal func percentDecodedString<Substitutions: SubstitutionMap>(substitutions: Substitutions._Member) -> String {
     percentDecodedString(substitutions: substitutions.base)
   }
@@ -1153,7 +1153,7 @@ extension LazyCollectionProtocol where Element == UInt8 {
   ///
   /// The elements of this collection are raw bytes, potentially including NULL bytes or invalid UTF-8.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func percentDecoded<Substitutions>(
     substitutions: Substitutions
   ) -> LazilyPercentDecodedWithSubstitutions<Elements, Substitutions> {
@@ -1183,7 +1183,7 @@ extension LazyCollectionProtocol where Element == UInt8 {
   ///
   /// The elements of this collection are raw bytes, potentially including NULL bytes or invalid UTF-8.
   ///
-  @inlinable @inline(__always) @_disfavoredOverload
+   @inline(__always) @_disfavoredOverload
   public func percentDecoded<Substitutions>(
     substitutions: Substitutions._Member
   ) -> LazilyPercentDecodedWithSubstitutions<Elements, Substitutions> {
@@ -1212,7 +1212,7 @@ extension LazyCollectionProtocol where Element == UInt8 {
   ///
   /// The elements of this collection are raw bytes, potentially including NULL bytes or invalid UTF-8.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func percentDecoded() -> LazilyPercentDecoded<Elements> {
     percentDecoded(substitutions: .none)
   }
@@ -1242,7 +1242,7 @@ extension StringProtocol {
   ///
   /// The returned data contains raw bytes, potentially including NULL bytes or invalid UTF-8.
   ///
-  @inlinable
+  
   public func percentDecodedBytesArray<Substitutions: SubstitutionMap>(substitutions: Substitutions) -> [UInt8] {
     _withContiguousUTF8 { utf8 in
       if substitutions._canSkipDecoding(utf8) {
@@ -1274,7 +1274,7 @@ extension StringProtocol {
   ///
   /// The returned data contains raw bytes, potentially including NULL bytes or invalid UTF-8.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func percentDecodedBytesArray<Substitutions: SubstitutionMap>(
     substitutions: Substitutions._Member
   ) -> [UInt8] {
@@ -1308,7 +1308,7 @@ extension StringProtocol {
   ///
   /// The returned data contains raw bytes, potentially including NULL bytes or invalid UTF-8.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func percentDecodedBytesArray() -> [UInt8] {
     percentDecodedBytesArray(substitutions: .none)
   }
@@ -1343,7 +1343,7 @@ extension StringProtocol {
   ///   and every time you _do_ decode some data, you must consider the result to be **entirely unvalidated**,
   ///   even if the source contents were previously validated.
   ///
-  @inlinable
+  
   public func percentDecoded<Substitutions: SubstitutionMap>(substitutions: Substitutions) -> String {
     _withContiguousUTF8 { utf8 in
       if substitutions._canSkipDecoding(utf8) {
@@ -1380,7 +1380,7 @@ extension StringProtocol {
   ///   and every time you _do_ decode some data, you must consider the result to be **entirely unvalidated**,
   ///   even if the source contents were previously validated.
   ///
-  @inlinable @inline(__always) @_disfavoredOverload
+   @inline(__always) @_disfavoredOverload
   public func percentDecoded<Substitutions: SubstitutionMap>(substitutions: Substitutions._Member) -> String {
     percentDecoded(substitutions: substitutions.base)
   }
@@ -1412,7 +1412,7 @@ extension StringProtocol {
   ///   and every time you _do_ decode some data, you must consider the result to be **entirely unvalidated**,
   ///   even if the source contents were previously validated.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func percentDecoded() -> String {
     percentDecoded(substitutions: .none)
   }
@@ -1427,7 +1427,7 @@ extension StringProtocol {
 /// Threshold for percent-decoding fast-path.
 /// If the source contains more bytes than this, it should be assumed to contain percent-decoding.
 /// If it contains fewer bytes, it's likely profitable to check whether decoding is really required or not.
-@usableFromInline let _percentDecodingFastPathThreshold = 200
+ let _percentDecodingFastPathThreshold = 200
 
 #if swift(>=5.5)
 
@@ -1439,7 +1439,7 @@ extension StringProtocol {
     /// No substitutions. This is the default for all regular percent-encode sets; substitutions are a legacy
     /// feature used only by form-encoding.
     ///
-    @inlinable
+    
     public static var none: NoSubstitutions { .init() }
   }
 
@@ -1454,7 +1454,7 @@ extension StringProtocol {
     ///
     /// - ``WebURL/PercentEncodeSet/formEncoding``
     ///
-    @inlinable
+    
     public static var formEncoding: URLEncodeSet.FormEncoding.Substitutions { .init() }
   }
 
@@ -1472,7 +1472,7 @@ extension _StaticMember where Base: SubstitutionMap {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``SubstitutionMap/none``.
   ///
-  @inlinable
+  
   public static var none: _StaticMember<NoSubstitutions> { .init(.init()) }
 
   /// Form-encoding. This substitution map is used to encode or decode
@@ -1483,7 +1483,7 @@ extension _StaticMember where Base: SubstitutionMap {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``SubstitutionMap/formEncoding``.
   ///
-  @inlinable
+  
   public static var formEncoding: _StaticMember<URLEncodeSet.FormEncoding.Substitutions> { .init(.init()) }
 }
 
@@ -1494,16 +1494,16 @@ extension _StaticMember where Base: SubstitutionMap {
 ///
 public struct NoSubstitutions: SubstitutionMap {
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public init() {}
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public func substitute(ascii codePoint: UInt8) -> UInt8? { nil }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public func unsubstitute(ascii codePoint: UInt8) -> UInt8? { nil }
 
-  @inlinable @inline(__always)
+   @inline(__always)
   public func _canSkipDecoding(_ source: UnsafeBufferPointer<UInt8>) -> Bool {
     source.count <= _percentDecodingFastPathThreshold
       && !source.boundsChecked.uncheckedFastContains(ASCII.percentSign.codePoint)
@@ -1529,7 +1529,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// [definition]: https://url.spec.whatwg.org/#c0-control-percent-encode-set
     ///
-    @inlinable
+    
     public static var c0ControlSet: URLEncodeSet.C0Control { .init() }
   }
 
@@ -1542,7 +1542,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// [definition]: https://url.spec.whatwg.org/#fragment-percent-encode-set
     ///
-    @inlinable
+    
     public static var fragmentSet: URLEncodeSet.Fragment { .init() }
   }
 
@@ -1555,7 +1555,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// [definition]: https://url.spec.whatwg.org/#query-percent-encode-set
     ///
-    @inlinable
+    
     public static var querySet: URLEncodeSet.Query { .init() }
   }
 
@@ -1568,7 +1568,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// [definition]: https://url.spec.whatwg.org/#special-query-percent-encode-set
     ///
-    @inlinable
+    
     public static var specialQuerySet: URLEncodeSet.SpecialQuery { .init() }
   }
 
@@ -1613,7 +1613,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// [definition]: https://url.spec.whatwg.org/#path-percent-encode-set
     ///
-    @inlinable
+    
     public static var pathSet: URLEncodeSet.Path { .init() }
   }
 
@@ -1626,7 +1626,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// [definition]: https://url.spec.whatwg.org/#userinfo-percent-encode-set
     ///
-    @inlinable
+    
     public static var userInfoSet: URLEncodeSet.UserInfo { .init() }
   }
 
@@ -1665,7 +1665,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// [definition]: https://url.spec.whatwg.org/#component-percent-encode-set
     ///
-    @inlinable
+    
     public static var urlComponentSet: URLEncodeSet.Component { .init() }
   }
 
@@ -1699,7 +1699,7 @@ public struct NoSubstitutions: SubstitutionMap {
     ///
     /// - ``WebURL/SubstitutionMap/formEncoding``
     ///
-    @inlinable
+    
     public static var formEncoding: URLEncodeSet.FormEncoding { .init() }
   }
 
@@ -1720,7 +1720,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/c0ControlSet``.
   ///
-  @inlinable
+  
   public static var c0ControlSet: _StaticMember<URLEncodeSet.C0Control> { .init(.init()) }
 
   /// The fragment percent-encode set.
@@ -1733,7 +1733,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/fragmentSet``.
   ///
-  @inlinable
+  
   public static var fragmentSet: _StaticMember<URLEncodeSet.Fragment> { .init(.init()) }
 
   /// The query percent-encode set used for non-special schemes.
@@ -1746,7 +1746,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/querySet``.
   ///
-  @inlinable
+  
   public static var querySet: _StaticMember<URLEncodeSet.Query> { .init(.init()) }
 
   /// The query percent-encode set used for special schemes.
@@ -1759,7 +1759,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/specialQuerySet``.
   ///
-  @inlinable
+  
   public static var specialQuerySet: _StaticMember<URLEncodeSet.SpecialQuery> { .init(.init()) }
 
   /// The path percent-encode set used for special schemes.
@@ -1778,7 +1778,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/pathSet``.
   ///
-  @inlinable
+  
   public static var pathSet: _StaticMember<URLEncodeSet.Path> { .init(.init()) }
 
   /// The userinfo percent-encode set.
@@ -1791,7 +1791,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/userInfoSet``.
   ///
-  @inlinable
+  
   public static var userInfoSet: _StaticMember<URLEncodeSet.UserInfo> { .init(.init()) }
 
   /// The component percent-encode set. This set includes almost all special characters, making
@@ -1803,7 +1803,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/urlComponentSet``.
   ///
-  @inlinable
+  
   public static var urlComponentSet: _StaticMember<URLEncodeSet.Component> { .init(.init()) }
 
   /// Form-encoding. This encode-set is used to encode [application/x-www-form-urlencoded][form-encoded]
@@ -1833,7 +1833,7 @@ extension _StaticMember where Base: PercentEncodeSet {
   /// > Note:
   /// > This is a fallback API for pre-5.5 Swift compilers. Please refer to ``PercentEncodeSet/formEncoding``.
   ///
-  @inlinable
+  
   public static var formEncoding: _StaticMember<URLEncodeSet.FormEncoding> { .init(.init()) }
 }
 
@@ -1841,13 +1841,13 @@ extension _StaticMember where Base: PercentEncodeSet {
 
 // ARM and x86 seem to have wildly different performance characteristics.
 // The lookup table seems to be about 8-12% better than bit-shifting on x86, but can be 90% slower on ARM.
-@usableFromInline
+
 internal protocol DualImplementedPercentEncodeSet: PercentEncodeSet {
   static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool
   static func shouldEscape_table(ascii codePoint: UInt8) -> Bool
 }
 
-@inlinable @inline(__always)
+ @inline(__always)
 internal func __shouldPercentEncode<Encoder>(
   _: Encoder.Type, ascii codePoint: UInt8
 ) -> Bool where Encoder: DualImplementedPercentEncodeSet {
@@ -1871,15 +1871,15 @@ extension URLEncodeSet {
   ///
   public struct C0Control: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       // TODO: [performance]: Benchmark alternative:
       // `codePoint & 0b11100000 == 0 || codePoint == 0x7F`
@@ -1896,7 +1896,7 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.c0)
     }
@@ -1906,15 +1906,15 @@ extension URLEncodeSet {
   ///
   public struct Fragment: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
       let lo: UInt64 = 0b01010000_00000000_00000000_00000101_11111111_11111111_11111111_11111111
@@ -1926,7 +1926,7 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.fragment)
     }
@@ -1936,15 +1936,15 @@ extension URLEncodeSet {
   ///
   public struct Query: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
       let lo: UInt64 = 0b01010000_00000000_00000000_00001101_11111111_11111111_11111111_11111111
@@ -1956,7 +1956,7 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.query)
     }
@@ -1967,15 +1967,15 @@ extension URLEncodeSet {
   ///
   public struct SpecialQuery: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
       let lo: UInt64 = 0b01010000_00000000_00000000_10001101_11111111_11111111_11111111_11111111
@@ -1987,7 +1987,7 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.specialQuery)
     }
@@ -1997,15 +1997,15 @@ extension URLEncodeSet {
   ///
   public struct Path: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
       let lo: UInt64 = 0b11010000_00000000_00000000_00001101_11111111_11111111_11111111_11111111
@@ -2017,7 +2017,7 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.path)
     }
@@ -2027,15 +2027,15 @@ extension URLEncodeSet {
   ///
   public struct UserInfo: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
       let lo: UInt64 = 0b11111100_00000000_10000000_00001101_11111111_11111111_11111111_11111111
@@ -2047,7 +2047,7 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.userInfo)
     }
@@ -2057,15 +2057,15 @@ extension URLEncodeSet {
   ///
   public struct Component: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
       let lo: UInt64 = 0b11111100_00000000_10011000_01111101_11111111_11111111_11111111_11111111
@@ -2077,7 +2077,7 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.component)
     }
@@ -2087,15 +2087,15 @@ extension URLEncodeSet {
   ///
   public struct FormEncoding: PercentEncodeSet, DualImplementedPercentEncodeSet {
 
-    @inlinable
+    
     internal init() {}
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public func shouldPercentEncode(ascii codePoint: UInt8) -> Bool {
       __shouldPercentEncode(Self.self, ascii: codePoint)
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_binary(ascii codePoint: UInt8) -> Bool {
       //                 FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210_FEDCBA98_76543210
       let lo: UInt64 = 0b11111100_00000000_10011011_11111110_11111111_11111111_11111111_11111111
@@ -2107,27 +2107,27 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal static func shouldEscape_table(ascii codePoint: UInt8) -> Bool {
       percent_encoding_table.withUnsafeBufferPointer { $0[Int(codePoint & 0x7F)] }.contains(.form)
     }
 
     public struct Substitutions: SubstitutionMap {
 
-      @inlinable @inline(__always)
+       @inline(__always)
       public init() {}
 
-      @inlinable @inline(__always)
+       @inline(__always)
       public func substitute(ascii codePoint: UInt8) -> UInt8? {
         codePoint == ASCII.space.codePoint ? ASCII.plus.codePoint : nil
       }
 
-      @inlinable @inline(__always)
+       @inline(__always)
       public func unsubstitute(ascii codePoint: UInt8) -> UInt8? {
         codePoint == ASCII.plus.codePoint ? ASCII.space.codePoint : nil
       }
 
-      @inlinable @inline(__always)
+       @inline(__always)
       public func _canSkipDecoding(_ source: UnsafeBufferPointer<UInt8>) -> Bool {
         source.count <= _percentDecodingFastPathThreshold
           && !(source.boundsChecked.uncheckedFastContains(ASCII.percentSign.codePoint)
@@ -2135,37 +2135,37 @@ extension URLEncodeSet {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     public var substitutions: Substitutions { .init() }
   }
 }
 
 //swift-format-ignore
 /// A set of `URLEncodeSet`s.
-@usableFromInline
+
 internal struct URLEncodeSetSet: OptionSet {
 
-  @usableFromInline
+  
   internal var rawValue: UInt8
 
-  @inlinable
+  
   internal init(rawValue: UInt8) {
     self.rawValue = rawValue
   }
 
-  @inlinable internal static var none: Self         { Self(rawValue: 0) }
-  @inlinable internal static var c0: Self           { Self(rawValue: 1 << 0) }
-  @inlinable internal static var fragment: Self     { Self(rawValue: 1 << 1) }
-  @inlinable internal static var query: Self        { Self(rawValue: 1 << 2) }
-  @inlinable internal static var specialQuery: Self { Self(rawValue: 1 << 3) }
-  @inlinable internal static var path: Self         { Self(rawValue: 1 << 4) }
-  @inlinable internal static var userInfo: Self     { Self(rawValue: 1 << 5) }
-  @inlinable internal static var form: Self         { Self(rawValue: 1 << 6) }
-  @inlinable internal static var component: Self    { Self(rawValue: 1 << 7) }
+   internal static var none: Self         { Self(rawValue: 0) }
+   internal static var c0: Self           { Self(rawValue: 1 << 0) }
+   internal static var fragment: Self     { Self(rawValue: 1 << 1) }
+   internal static var query: Self        { Self(rawValue: 1 << 2) }
+   internal static var specialQuery: Self { Self(rawValue: 1 << 3) }
+   internal static var path: Self         { Self(rawValue: 1 << 4) }
+   internal static var userInfo: Self     { Self(rawValue: 1 << 5) }
+   internal static var form: Self         { Self(rawValue: 1 << 6) }
+   internal static var component: Self    { Self(rawValue: 1 << 7) }
 }
 
 // swift-format-ignore
-@usableFromInline
+
 internal let percent_encoding_table: [URLEncodeSetSet] = [
   // Control Characters                ---------------------------------------------------------------------
   /*  0x00 null */                     [.c0, .fragment, .query, .specialQuery, .path, .userInfo, .form, .component],
@@ -2306,7 +2306,7 @@ internal let percent_encoding_table: [URLEncodeSetSet] = [
   // The End.                          ---------------------------------------------------------------------
 ]
 
-@inlinable
+
 internal func withPercentEncodedString<T>(
   _ byte: UInt8, _ body: (UnsafeBufferPointer<UInt8>) -> T
 ) -> T {
@@ -2335,7 +2335,7 @@ internal func withPercentEncodedString<T>(
   }
 }
 
-@inlinable
+
 internal func percentEncodedCharacter(_ byte: UInt8, offset: UInt8) -> UInt8 {
   // Ideally, we'd enforce safety here by using 'ptr[Int(min(offset, 2))]', and the compiler
   // would eliminate it. But it doesn't - even when it can see the entire evolution of 'offset'

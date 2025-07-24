@@ -24,7 +24,7 @@ extension Collection {
   /// - returns:        A tuple containing the longest subrange matching the predicate,
   ///                   as well as how many elements are contained within that range.
   ///
-  @inlinable
+  
   internal func longestSubrange(satisfying predicate: (Element) throws -> Bool) rethrows
     -> (subrange: Range<Index>, length: Int)
   {
@@ -66,7 +66,7 @@ extension Collection where Element: Equatable {
   /// - returns:      A tuple containing the longest subrange equal to the given value,
   ///                 as well as how many elements are contained within that range.
   ///
-  @inlinable
+  
   public func _longestSubrange(equalTo value: Element) -> (subrange: Range<Index>, length: Int) {
     return longestSubrange { $0 == value }
   }

@@ -14,7 +14,7 @@
 
 extension Result where Success == Void {
 
-  @inlinable
+  
   internal static var success: Self {
     .success(())
   }

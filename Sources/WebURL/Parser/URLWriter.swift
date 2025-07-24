@@ -17,7 +17,7 @@
 /// `ParsedURLString` will call the `write...` functions implemented by conformers to this protocol, writing the UTF-8 code-units of each component,
 ///  in the order in which they appear in the final string. Conformers are required to ensure that all code-units are written without loss.
 ///
-@usableFromInline
+
 internal protocol URLWriter: HostnameWriter {
 
   /// Notes the given information about the URL. This is always the first function to be called.
@@ -185,34 +185,34 @@ internal protocol URLWriter: HostnameWriter {
 
 extension URLWriter {
 
-  @inlinable
+  
   internal mutating func writeQueryContents<T>(
     _ queryWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
     writeQueryContents(isKnownFormEncoded: false, queryWriter)
   }
 
-  @inlinable
+  
   internal mutating func finalize() {
     // Not required.
   }
 
-  @inlinable
+  
   internal func getHint(maySkipPercentEncoding component: WebURL.Component) -> Bool {
     false
   }
 
-  @inlinable
+  
   internal mutating func writeHint(_ component: WebURL.Component, maySkipPercentEncoding: Bool) {
     // Not required.
   }
 
-  @inlinable
+  
   internal func getPathMetricsHint() -> PathMetrics? {
     nil
   }
 
-  @inlinable
+  
   internal mutating func writePathMetricsHint(_ pathMetrics: PathMetrics) {
     // Not required.
   }
@@ -220,22 +220,22 @@ extension URLWriter {
 
 /// Stored hints about how to write a particular URL string.
 ///
-@usableFromInline
+
 internal struct URLWriterHints {
 
   /// If set, contains information about the number of code-units in the path, number of path components, etc.
   /// If not set, users may make no assumptions about the path.
   ///
-  @usableFromInline
+  
   internal var pathMetrics: Optional<PathMetrics>
 
   /// Components which are known to not require percent-encoding.
   /// If a component is not in this set, users must assume that it requires percent-encoding.
   ///
-  @usableFromInline
+  
   internal var componentsWhichMaySkipPercentEncoding: WebURL.ComponentSet
 
-  @inlinable
+  
   internal init() {
     self.pathMetrics = nil
     self.componentsWhichMaySkipPercentEncoding = []
@@ -257,29 +257,29 @@ internal struct URLWriterHints {
 ///
 /// Assuming the URL string is able to be written, the measured structure and hints may also be assumed to be accurate.
 ///
-@usableFromInline
+
 internal struct StructureAndMetricsCollector: URLWriter {
 
   /// The size of the allocation required to write the URL string.
   ///
-  @usableFromInline
+  
   internal private(set) var requiredCapacity: UInt
 
   /// The structure of the URL string observed by writing to this collector.
   ///
-  @usableFromInline
+  
   internal private(set) var structure: URLStructure<UInt>
 
   /// Additional hints observed by this collector which may be used to accelerate other `URLWriter`s.
   ///
-  @usableFromInline
+  
   internal private(set) var hints: URLWriterHints
 
   /// Creates a new structure and metrics collector, initially representing an invalid, empty URL string.
   ///
   /// - important: Do not use the returned instance's data until an URL string has been written to it.
   ///
-  @inlinable
+  
   internal init() {
     self.requiredCapacity = 0
     self.structure = URLStructure(
@@ -301,13 +301,13 @@ internal struct StructureAndMetricsCollector: URLWriter {
     self.hints = URLWriterHints()
   }
 
-  @inlinable
+  
   internal mutating func writeFlags(schemeKind: WebURL.SchemeKind, hasOpaquePath: Bool) {
     structure.schemeKind = schemeKind
     structure.hasOpaquePath = hasOpaquePath
   }
 
-  @inlinable
+  
   internal mutating func writeSchemeContents<T>(
     _ schemeBytes: T
   ) where T: Collection, T.Element == UInt8 {
@@ -317,21 +317,21 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity = structure.schemeLength
   }
 
-  @inlinable
+  
   internal mutating func writeAuthoritySigil() {
     assert(structure.sigil == .none)
     structure.sigil = .authority
     requiredCapacity &+= UInt(Sigil.authority.length)
   }
 
-  @inlinable
+  
   internal mutating func writePathSigil() {
     assert(structure.sigil == .none)
     structure.sigil = .path
     requiredCapacity &+= UInt(Sigil.path.length)
   }
 
-  @inlinable
+  
   internal mutating func writeUsernameContents<T>(
     _ usernameWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -341,7 +341,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= structure.usernameLength
   }
 
-  @inlinable
+  
   internal mutating func writePasswordContents<T>(
     _ passwordWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -352,12 +352,12 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= structure.passwordLength
   }
 
-  @inlinable
+  
   internal mutating func writeCredentialsTerminator() {
     requiredCapacity &+= 1
   }
 
-  @inlinable
+  
   internal mutating func writeHostname<T>(
     lengthIfKnown: Int?, kind: WebURL.HostKind?, _ hostnameWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -374,7 +374,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     }
   }
 
-  @inlinable
+  
   internal mutating func writePort(_ port: UInt16) {
 
     assert(structure.portLength == 0)
@@ -383,7 +383,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= structure.portLength
   }
 
-  @inlinable
+  
   internal mutating func writeKnownAuthorityString<T>(
     _ authority: T, kind: WebURL.HostKind?,
     usernameLength: UInt, passwordLength: UInt, hostnameLength: UInt, portLength: UInt
@@ -400,7 +400,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= UInt(bitPattern: authority.count)
   }
 
-  @inlinable
+  
   internal mutating func writePath<T>(
     firstComponentLength: Int, _ writer: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -412,7 +412,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= structure.pathLength
   }
 
-  @inlinable
+  
   internal mutating func writePresizedPathUnsafely(
     length: Int, firstComponentLength: Int, writer: (UnsafeMutableBufferPointer<UInt8>) -> Int
   ) {
@@ -424,7 +424,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= UInt(bitPattern: length)
   }
 
-  @inlinable
+  
   internal mutating func writeQueryContents<T>(
     isKnownFormEncoded: Bool, _ queryWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -436,7 +436,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= structure.queryLength
   }
 
-  @inlinable
+  
   internal mutating func writeFragmentContents<T>(
     _ fragmentWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -447,7 +447,7 @@ internal struct StructureAndMetricsCollector: URLWriter {
     requiredCapacity &+= structure.fragmentLength
   }
 
-  @inlinable
+  
   internal mutating func finalize() {
     precondition(requiredCapacity >= 0)
     if structure.queryIsKnownFormEncoded == false {
@@ -459,12 +459,12 @@ internal struct StructureAndMetricsCollector: URLWriter {
 
   // Hints.
 
-  @inlinable
+  
   internal mutating func writeHint(_ component: WebURL.Component, maySkipPercentEncoding: Bool) {
     hints.componentsWhichMaySkipPercentEncoding[component] = maySkipPercentEncoding
   }
 
-  @inlinable
+  
   internal mutating func writePathMetricsHint(_ pathMetrics: PathMetrics) {
     hints.pathMetrics = pathMetrics
   }
@@ -476,19 +476,19 @@ internal struct StructureAndMetricsCollector: URLWriter {
 /// Additionally, a runtime error will be triggered if the buffer is not precisely sized to store the URL string (i.e. with excess capacity).
 /// The buffer's address may not be `nil`.
 ///
-@usableFromInline
+
 internal struct UnsafePresizedBufferWriter: URLWriter {
 
-  @usableFromInline
+  
   internal let buffer: UnsafeMutableBufferPointer<UInt8>
 
-  @usableFromInline
+  
   internal private(set) var bytesWritten: Int
 
-  @usableFromInline
+  
   internal let knownHints: URLWriterHints
 
-  @inlinable
+  
   internal init(buffer: UnsafeMutableBufferPointer<UInt8>, hints: URLWriterHints) {
     self.buffer = buffer
     self.bytesWritten = 0
@@ -496,21 +496,21 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     precondition(buffer.baseAddress != nil, "Invalid buffer")
   }
 
-  @inlinable
+  
   internal mutating func _writeByte(_ byte: UInt8) {
     precondition(bytesWritten < buffer.count)
     (buffer.baseAddress.unsafelyUnwrapped + bytesWritten).initialize(to: byte)
     bytesWritten += 1
   }
 
-  @inlinable
+  
   internal mutating func _writeByte(_ byte: UInt8, count: Int) {
     precondition(bytesWritten + count <= buffer.count)
     (buffer.baseAddress.unsafelyUnwrapped + bytesWritten).initialize(repeating: byte, count: count)
     bytesWritten += count
   }
 
-  @inlinable
+  
   internal mutating func _writeBytes<T>(_ bytes: T) where T: Collection, T.Element == UInt8 {
     // This will never over-write the buffer.
     let count = UnsafeMutableBufferPointer(
@@ -523,12 +523,12 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
 
   // URLWriter.
 
-  @inlinable
+  
   internal mutating func writeFlags(schemeKind: WebURL.SchemeKind, hasOpaquePath: Bool) {
     // This writer does not calculate a URLStructure.
   }
 
-  @inlinable
+  
   internal mutating func writeSchemeContents<T>(
     _ schemeBytes: T
   ) where T: Collection, T.Element == UInt8 {
@@ -536,25 +536,25 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     _writeByte(ASCII.colon.codePoint)
   }
 
-  @inlinable
+  
   internal mutating func writeAuthoritySigil() {
     _writeByte(ASCII.forwardSlash.codePoint, count: 2)
   }
 
-  @inlinable
+  
   internal mutating func writePathSigil() {
     _writeByte(ASCII.forwardSlash.codePoint)
     _writeByte(ASCII.period.codePoint)
   }
 
-  @inlinable
+  
   internal mutating func writeUsernameContents<T>(
     _ usernameWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
     usernameWriter { _writeBytes($0) }
   }
 
-  @inlinable
+  
   internal mutating func writePasswordContents<T>(
     _ passwordWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -562,19 +562,19 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     passwordWriter { _writeBytes($0) }
   }
 
-  @inlinable
+  
   internal mutating func writeCredentialsTerminator() {
     _writeByte(ASCII.commercialAt.codePoint)
   }
 
-  @inlinable
+  
   internal mutating func writeHostname<T>(
     lengthIfKnown: Int?, kind: WebURL.HostKind?, _ hostnameWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
     hostnameWriter { _writeBytes($0) }
   }
 
-  @inlinable
+  
   internal mutating func writePort(_ port: UInt16) {
     _writeByte(ASCII.colon.codePoint)
     let expectedLength = Int(ASCII.lengthOfDecimalString(for: port))
@@ -585,7 +585,7 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     bytesWritten += expectedLength
   }
 
-  @inlinable
+  
   internal mutating func writeKnownAuthorityString<T>(
     _ authority: T, kind: WebURL.HostKind?,
     usernameLength: UInt, passwordLength: UInt, hostnameLength: UInt, portLength: UInt
@@ -593,14 +593,14 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     _writeBytes(authority)
   }
 
-  @inlinable
+  
   internal mutating func writePath<T>(
     firstComponentLength: Int, _ writer: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
     writer { _writeBytes($0) }
   }
 
-  @inlinable
+  
   internal mutating func writePresizedPathUnsafely(
     length: Int, firstComponentLength: Int, writer: (UnsafeMutableBufferPointer<UInt8>) -> Int
   ) {
@@ -612,7 +612,7 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     bytesWritten += length
   }
 
-  @inlinable
+  
   internal mutating func writeQueryContents<T>(
     isKnownFormEncoded: Bool, _ queryWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -620,7 +620,7 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     queryWriter { _writeBytes($0) }
   }
 
-  @inlinable
+  
   internal mutating func writeFragmentContents<T>(
     _ fragmentWriter: (PieceWriter<T>) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -628,19 +628,19 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
     fragmentWriter { _writeBytes($0) }
   }
 
-  @inlinable
+  
   internal func finalize() {
     precondition(bytesWritten == buffer.count)
   }
 
   // Hints.
 
-  @inlinable
+  
   internal func getHint(maySkipPercentEncoding component: WebURL.Component) -> Bool {
     knownHints.componentsWhichMaySkipPercentEncoding[component]
   }
 
-  @inlinable
+  
   internal func getPathMetricsHint() -> PathMetrics? {
     knownHints.pathMetrics
   }
@@ -654,7 +654,7 @@ internal struct UnsafePresizedBufferWriter: URLWriter {
 
 /// An interface through which a `ParsedHost` writes its contents.
 ///
-@usableFromInline
+
 internal protocol HostnameWriter {
 
   /// Writes the bytes given by `hostnameWriter`.
@@ -672,22 +672,22 @@ internal protocol HostnameWriter {
 /// collections which return a negative `count`. It is sufficient to predict the allocation size needed
 /// to write the host, but writing should still employ bounds-checking to ensure memory safety.
 ///
-@usableFromInline
+
 internal struct HostnameLengthCounter: HostnameWriter {
 
-  @usableFromInline
+  
   internal private(set) var requiredCapacity: UInt
 
-  @usableFromInline
+  
   internal private(set) var __hostKind: Optional<WebURL.HostKind>
 
-  @inlinable
+  
   internal init() {
     self.requiredCapacity = 0
     self.__hostKind = nil
   }
 
-  @inlinable
+  
   internal mutating func writeHostname<T>(
     lengthIfKnown: Int?, kind: WebURL.HostKind?, _ writerFunc: ((T) -> Void) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -704,7 +704,7 @@ internal struct HostnameLengthCounter: HostnameWriter {
   // This is a workaround to avoid expensive 'outlined init with take' calls.
   // https://bugs.swift.org/browse/SR-15215
   // https://forums.swift.org/t/expensive-calls-to-outlined-init-with-take/52187
-  @inlinable @inline(__always)
+   @inline(__always)
   internal var hostKind: Optional<WebURL.HostKind> {
     get {
       // This field should be loadable from an offset, but perhaps the compiler will decide to pack it
@@ -723,19 +723,19 @@ internal struct HostnameLengthCounter: HostnameWriter {
 ///
 /// After writing, `buffer` points to the remaining space after written hostname.
 ///
-@usableFromInline
+
 internal struct UnsafeBufferHostnameWriter: HostnameWriter {
 
-  @usableFromInline
+  
   internal private(set) var buffer: UnsafeMutableBufferPointer<UInt8>
 
-  @inlinable
+  
   internal init(buffer: UnsafeMutableBufferPointer<UInt8>) {
     self.buffer = buffer
     precondition(buffer.baseAddress != nil)
   }
 
-  @inlinable
+  
   internal mutating func writeHostname<T>(
     lengthIfKnown: Int?, kind: WebURL.HostKind?, _ writerFunc: ((T) -> Void) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -754,18 +754,18 @@ internal struct UnsafeBufferHostnameWriter: HostnameWriter {
 ///
 /// IP addresses and empty hosts should not be written using this writer.
 ///
-@usableFromInline
+
 internal struct _DomainOrOpaqueStringWriter: HostnameWriter {
 
-  @usableFromInline
+  
   internal private(set) var __result: Optional<(string: String, kind: WebURL.HostKind)>
 
-  @inlinable
+  
   internal init() {
     self.__result = nil
   }
 
-  @inlinable
+  
   internal mutating func writeHostname<T>(
     lengthIfKnown: Int?, kind: WebURL.HostKind?, _ hostnameWriter: ((T) -> Void) -> Void
   ) where T: Collection, T.Element == UInt8 {
@@ -793,7 +793,7 @@ internal struct _DomainOrOpaqueStringWriter: HostnameWriter {
   // This is a workaround to avoid expensive 'outlined init with take' calls.
   // https://bugs.swift.org/browse/SR-15215
   // https://forums.swift.org/t/expensive-calls-to-outlined-init-with-take/52187
-  @inlinable @inline(__always)
+   @inline(__always)
   internal var result: Optional<(string: String, kind: WebURL.HostKind)> {
     get {
       // This field should be loadable from an offset, but perhaps the compiler will decide to pack it

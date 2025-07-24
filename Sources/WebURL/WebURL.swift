@@ -17,10 +17,10 @@
 ///
 public struct WebURL {
 
-  @usableFromInline
+  
   internal var storage: URLStorage
 
-  @inlinable
+  
   internal init(storage: URLStorage) {
     self.storage = storage
   }
@@ -49,7 +49,7 @@ public struct WebURL {
   ///
   /// [URL-spec]: https://url.spec.whatwg.org/
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<StringType>(_ string: StringType) where StringType: StringProtocol {
     if let result = string._withContiguousUTF8({ WebURL(utf8: $0) }) {
       self = result
@@ -87,7 +87,7 @@ public struct WebURL {
   ///
   /// - ``UTF8View/resolve(_:)``
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public init?<UTF8Bytes>(utf8: UTF8Bytes) where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
     guard let url = urlFromBytes(utf8, baseURL: nil) else { return nil }
     self = url
@@ -131,7 +131,7 @@ public struct WebURL {
   ///
   /// [URL-spec]: https://url.spec.whatwg.org/#url-writing
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   public func resolve<StringType>(_ string: StringType) -> WebURL? where StringType: StringProtocol {
     string._withContiguousUTF8 { utf8.resolve($0) }
   }
@@ -205,12 +205,12 @@ extension WebURL: Codable {
 extension WebURL {
 
   // Required by the parser.
-  @inlinable
+  
   internal var schemeKind: WebURL.SchemeKind {
     storage.structure.schemeKind
   }
 
-  @inlinable
+  
   internal var hostKind: HostKind? {
     storage.structure.hostKind
   }
@@ -545,7 +545,7 @@ extension WebURL {
   ///
   /// - ``WebURL/port``
   ///
-  @inlinable
+  
   public var portOrKnownDefault: Int? {
     port ?? schemeKind.defaultPort.map { Int($0) }
   }
@@ -798,7 +798,7 @@ extension WebURL {
   /// - ``WebURL/pathComponents-swift.property``
   /// - ``WebURL/resolve(_:)``
   ///
-  @inlinable
+  
   public var hasOpaquePath: Bool {
     storage.structure.hasOpaquePath
   }
@@ -833,7 +833,7 @@ extension WebURL {
   /// - ``WebURL/scheme``
   /// - ``WebURL/UTF8View/setScheme(_:)``
   ///
-  @inlinable
+  
   public mutating func setScheme<StringType>(_ newScheme: StringType) throws where StringType: StringProtocol {
     try newScheme._withContiguousUTF8 { try utf8.setScheme($0) }
   }
@@ -867,7 +867,7 @@ extension WebURL {
   /// - ``WebURL/username``
   /// - ``WebURL/UTF8View/setUsername(_:)``
   ///
-  @inlinable
+  
   public mutating func setUsername<StringType>(_ newUsername: StringType?) throws where StringType: StringProtocol {
     try newUsername._withContiguousUTF8 { try utf8.setUsername($0) }
   }
@@ -901,7 +901,7 @@ extension WebURL {
   /// - ``WebURL/password``
   /// - ``WebURL/UTF8View/setPassword(_:)``
   ///
-  @inlinable
+  
   public mutating func setPassword<StringType>(_ newPassword: StringType?) throws where StringType: StringProtocol {
     try newPassword._withContiguousUTF8 { try utf8.setPassword($0) }
   }
@@ -933,7 +933,7 @@ extension WebURL {
   /// - ``WebURL/hostname``
   /// - ``WebURL/UTF8View/setHostname(_:)``
   ///
-  @inlinable
+  
   public mutating func setHostname<StringType>(_ newHostname: StringType?) throws where StringType: StringProtocol {
     try newHostname._withContiguousUTF8 { try utf8.setHostname($0) }
   }
@@ -992,7 +992,7 @@ extension WebURL {
   /// - ``WebURL/path``
   /// - ``WebURL/UTF8View/setPath(_:)``
   ///
-  @inlinable
+  
   public mutating func setPath<StringType>(_ newPath: StringType) throws where StringType: StringProtocol {
     try newPath._withContiguousUTF8 { try utf8.setPath($0) }
   }
@@ -1024,7 +1024,7 @@ extension WebURL {
   /// - ``WebURL/query``
   /// - ``WebURL/UTF8View/setQuery(_:)``
   ///
-  @inlinable
+  
   public mutating func setQuery<StringType>(_ newQuery: StringType?) throws where StringType: StringProtocol {
     try newQuery._withContiguousUTF8 { try utf8.setQuery($0) }
   }
@@ -1056,7 +1056,7 @@ extension WebURL {
   /// - ``WebURL/fragment``
   /// - ``WebURL/UTF8View/setFragment(_:)``
   ///
-  @inlinable
+  
   public mutating func setFragment<StringType>(_ newFragment: StringType?) throws where StringType: StringProtocol {
     try newFragment._withContiguousUTF8 { try utf8.setFragment($0) }
   }

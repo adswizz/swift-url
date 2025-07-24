@@ -25,7 +25,7 @@ extension StringProtocol {
   /// - If this is already a native String/Substring, its contiguous storage will be used directly.
   /// - Otherwise, it will be copied to contiguous storage.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func _withContiguousUTF8<Result>(_ body: (UnsafeBufferPointer<UInt8>) throws -> Result) rethrows -> Result {
     if let resultWithExistingStorage = try utf8.withContiguousStorageIfAvailable(body) {
       return resultWithExistingStorage
@@ -43,7 +43,7 @@ extension Optional where Wrapped: StringProtocol {
   /// - If this is already a native String/Substring, its contiguous storage will be used directly.
   /// - Otherwise, it will be copied to contiguous storage.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func _withContiguousUTF8<Result>(_ body: (UnsafeBufferPointer<UInt8>?) throws -> Result) rethrows -> Result {
     switch self {
     case .some(let string): return try string._withContiguousUTF8(body)

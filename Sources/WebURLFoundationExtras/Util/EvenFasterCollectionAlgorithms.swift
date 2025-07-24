@@ -13,8 +13,6 @@
 // limitations under the License.
 
 import func Foundation.memcmp
-import struct WebURL.IPv4Address
-import struct WebURL.IPv6Address
 
 // --------------------------------------------
 // MARK: - FastElementsEqual
@@ -85,7 +83,7 @@ extension Sequence where Element == UInt8 {
   ///
   /// If the sequence has contiguous storage, this optimizes to a fast, chunked search.
   ///
-  @inlinable @inline(__always)
+   @inline(__always)
   internal func fastContains(_ element: Element) -> Bool {
     // Hoist mask calculation out of wCSIA to ensure it is constant-folded, even if wCSIA isn't inlined.
     let mask = UInt64(repeatingByte: element)
@@ -101,7 +99,7 @@ extension Sequence where Element == UInt8 {
     /// The memory at this pointer plus offset must be initialized to `T` or another type
     /// that is layout compatible with `T`. It does not need to be aligned for access to `T`.
     ///
-    @inlinable @inline(__always)
+     @inline(__always)
     internal func loadUnaligned<T>(fromByteOffset offset: Int = 0, as: T.Type) -> T where T: FixedWidthInteger {
       assert(_isPOD(T.self))
       var val: T = 0
@@ -113,26 +111,6 @@ extension Sequence where Element == UInt8 {
   }
 #endif
 
-extension UInt64 {
-
-  /// Creates an 8-byte integer, each of which is equal to the given byte.
-  ///
-  @inlinable @inline(__always)
-  internal init(repeatingByte byte: UInt8) {
-    self = 0
-    withUnsafeMutableBytes(of: &self) {
-      $0[0] = byte
-      $0[1] = byte
-      $0[2] = byte
-      $0[3] = byte
-      $0[4] = byte
-      $0[5] = byte
-      $0[6] = byte
-      $0[7] = byte
-    }
-  }
-}
-
 extension UnsafeBufferPointer where Element == UInt8 {
 
   /// Whether or not the buffer contains the given byte.
@@ -140,7 +118,7 @@ extension UnsafeBufferPointer where Element == UInt8 {
   /// This implementation compares chunks of 8 bytes at a time,
   /// using only 4 instructions per chunk of 8 bytes.
   ///
-  @inlinable
+  
   internal func __fastContains(element: UInt8, mask: UInt64) -> Bool {
     var i = startIndex
     while distance(from: i, to: endIndex) >= 8 {

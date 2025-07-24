@@ -22,7 +22,7 @@ extension WebURL {
   /// Note that this type intentionally does not conform to `Equatable`.
   /// Two URLs with the same `SchemeKind` may have different schemes if the scheme is not special.
   ///
-  @usableFromInline
+  
   internal enum SchemeKind {
     case ftp
     case file
@@ -51,7 +51,7 @@ extension WebURL.SchemeKind {
   /// - parameters:
   ///     - schemeContent: The scheme content, as a sequence of UTF8-encoded bytes.
   ///
-  @inlinable
+  
   internal init<UTF8Bytes>(parsing schemeContent: UTF8Bytes) where UTF8Bytes: Sequence, UTF8Bytes.Element == UInt8 {
 
     if let contiguouslyParsed = schemeContent.withContiguousStorageIfAvailable({ buffer -> Self in
@@ -92,7 +92,7 @@ extension WebURL.SchemeKind {
 
   // Note: 'count' is a separate parameter because UnsafeRawBufferPointer.count includes a force-unwrap,
   //       which can have a significant performance impact: https://bugs.swift.org/browse/SR-14422
-  @inlinable
+  
   internal init(ptr: UnsafeRawPointer, count: UInt8) {
     // Setting the 6th bit of each byte (i.e. OR-ing with 00100000) normalizes the code-unit to lowercase ASCII.
     switch count {
@@ -124,30 +124,30 @@ extension WebURL.SchemeKind {
 
   // On little-endian machines, the shifting will arrange these in reverse order (e.g. "PTTH" in memory),
   // and .init(bigEndian:) will swap them back so they will have the same bytes, in the same order, as the code-units.
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static var _ws: UInt16 {
     UInt16(bigEndian: UInt16(ASCII.w.codePoint) &<< 8 | UInt16(ASCII.s.codePoint))
   }
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static var _wss: UInt32 {
     UInt32(
       bigEndian: UInt32(ASCII.w.codePoint) &<< 24 | UInt32(ASCII.s.codePoint) &<< 16 | UInt32(ASCII.s.codePoint) &<< 8
     )
   }
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static var _ftp: UInt32 {
     UInt32(
       bigEndian: UInt32(ASCII.f.codePoint) &<< 24 | UInt32(ASCII.t.codePoint) &<< 16 | UInt32(ASCII.p.codePoint) &<< 8
     )
   }
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static var _http: UInt32 {
     UInt32(
       bigEndian: UInt32(ASCII.h.codePoint) &<< 24 | UInt32(ASCII.t.codePoint) &<< 16 | UInt32(ASCII.t.codePoint) &<< 8
         | UInt32(ASCII.p.codePoint)
     )
   }
-  @inlinable @inline(__always)
+   @inline(__always)
   internal static var _file: UInt32 {
     UInt32(
       bigEndian: UInt32(ASCII.f.codePoint) &<< 24 | UInt32(ASCII.i.codePoint) &<< 16 | UInt32(ASCII.l.codePoint) &<< 8
@@ -162,7 +162,7 @@ extension WebURL.SchemeKind {
   ///
   /// URLs with special schemes may have additional constraints or normalization rules.
   ///
-  @inlinable
+  
   internal var isSpecial: Bool {
     if case .other = self { return false }
     return true
@@ -172,7 +172,7 @@ extension WebURL.SchemeKind {
   ///
   /// Only some special schemes have known default port numbers.
   ///
-  @inlinable
+  
   internal var defaultPort: UInt16? {
     switch self {
     case .http, .ws: return 80
@@ -187,7 +187,7 @@ extension WebURL.SchemeKind {
   ///
   /// Note that the port string's leading ":" separator must not be included.
   ///
-  @inlinable
+  
   internal func isDefaultPort<UTF8Bytes>(
     utf8: UTF8Bytes
   ) -> Bool where UTF8Bytes: Sequence, UTF8Bytes.Element == UInt8 {

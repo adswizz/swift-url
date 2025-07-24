@@ -86,21 +86,21 @@ public struct SegmentedLine<Bound, Value> where Bound: Comparable {
   /// The list is sorted by location and is never empty.
   /// The first entry defines the line's lowerBound.
   ///
-  @usableFromInline
+  
   internal var _breakpoints: BreakpointStorage
 
   /// The line's overall upperBound.
   ///
   /// The final entry in `_breakpoints` ends at this location.
   ///
-  @usableFromInline
+  
   internal var _upperBound: Bound
 
   /// Memberwise initializer.
   ///
-  /// Would be **fileprivate**, but must be internal so it can be @inlinable.
+  /// Would be **fileprivate**, but must be internal so it can be .
   ///
-  @inlinable
+  
   internal init(_breakpoints: BreakpointStorage, _upperBound: Bound) {
     precondition(_upperBound > _breakpoints.locations[0], "Attempt to create a SegmentedLine with invalid bounds")
     self._breakpoints = _breakpoints
@@ -118,7 +118,7 @@ public struct SegmentedLine<Bound, Value> where Bound: Comparable {
   ///
   /// `bounds` must not be empty.
   ///
-  @inlinable
+  
   public init(bounds: Range<Bound>, value: Value) {
     self.init(
       _breakpoints: BreakpointStorage(locations: [bounds.lowerBound], values: [value]),
@@ -143,16 +143,16 @@ extension SegmentedLine {
   /// - `locations` and `values` always have the same length.
   /// - `locations` and `values` are never empty.
   ///
-  @usableFromInline
+  
   internal struct BreakpointStorage {
 
-    @usableFromInline
+    
     internal private(set) var locations: [Bound]
 
-    @usableFromInline
+    
     internal private(set) var values: [Value]
 
-    @inlinable
+    
     internal init(locations: [Bound], values: [Value]) {
       precondition(!locations.isEmpty && locations.count == values.count)
       self.locations = locations
@@ -163,46 +163,46 @@ extension SegmentedLine {
 
 extension SegmentedLine.BreakpointStorage: RandomAccessCollection {
 
-  @usableFromInline
+  
   internal typealias Index = Int
 
-  @usableFromInline
+  
   internal typealias Element = (location: Bound, value: Value)
 
-  @inlinable
+  
   internal var startIndex: Index { locations.startIndex }
 
-  @inlinable
+  
   internal var endIndex: Index { locations.endIndex }
 
-  @inlinable
+  
   internal var count: Int { locations.count }
 
-  @inlinable
+  
   internal var isEmpty: Bool { false }
 
-  @inlinable
+  
   internal func index(after i: Index) -> Index {
     let (result, overflow) = i.addingReportingOverflow(1)
     assert(!overflow, "Invalid index - operation overflowed")
     return result
   }
 
-  @inlinable
+  
   internal func index(before i: Index) -> Index {
     let (result, overflow) = i.subtractingReportingOverflow(1)
     assert(!overflow, "Invalid index - operation overflowed")
     return result
   }
 
-  @inlinable
+  
   internal func index(_ i: Index, offsetBy distance: Int) -> Index {
     let (result, overflow) = i.addingReportingOverflow(distance)
     assert(!overflow, "Invalid index - operation overflowed")
     return result
   }
 
-  @inlinable
+  
   internal func index(_ i: Index, offsetBy distance: Int, limitedBy limit: Index) -> Index? {
     let (l, overflow) = limit.subtractingReportingOverflow(i)
     assert(!overflow, "Invalid index - operation overflowed")
@@ -212,35 +212,35 @@ extension SegmentedLine.BreakpointStorage: RandomAccessCollection {
     return index(i, offsetBy: distance)
   }
 
-  @inlinable
+  
   internal func formIndex(after i: inout Index) {
     let overflow: Bool
     (i, overflow) = i.addingReportingOverflow(1)
     assert(!overflow, "Invalid index - operation overflowed")
   }
 
-  @inlinable
+  
   internal func formIndex(before i: inout Index) {
     let overflow: Bool
     (i, overflow) = i.subtractingReportingOverflow(1)
     assert(!overflow, "Invalid index - operation overflowed")
   }
 
-  @inlinable
+  
   internal func formIndex(_ i: inout Index, offsetBy distance: Int) {
     let overflow: Bool
     (i, overflow) = i.addingReportingOverflow(distance)
     assert(!overflow, "Invalid index - operation overflowed")
   }
 
-  @inlinable
+  
   internal func distance(from i: Index, to j: Index) -> Int {
     let (result, overflow) = j.subtractingReportingOverflow(i)
     assert(!overflow, "Invalid index - operation overflowed")
     return result
   }
 
-  @inlinable
+  
   internal subscript(i: Index) -> Element {
     precondition(i >= startIndex && i < endIndex, "Index out of bounds")
     return locations.withUnsafeBufferPointer { locationsPtr in
@@ -253,7 +253,7 @@ extension SegmentedLine.BreakpointStorage: RandomAccessCollection {
 
 extension SegmentedLine.BreakpointStorage {
 
-  @inlinable
+  
   internal subscript(valueAt i: Index) -> Value {
     get {
       values[i]
@@ -266,19 +266,19 @@ extension SegmentedLine.BreakpointStorage {
     }
   }
 
-  @inlinable
+  
   internal mutating func insert(_ newElement: Element, at index: Index) {
     locations.insert(newElement.location, at: index)
     values.insert(newElement.value, at: index)
   }
 
-  @inlinable
+  
   internal mutating func append(_ newElement: Element) {
     locations.append(newElement.location)
     values.append(newElement.value)
   }
 
-  @inlinable
+  
   internal mutating func removeSubrange(_ bounds: Range<Index>) {
     locations.removeSubrange(bounds)
     values.removeSubrange(bounds)
@@ -328,17 +328,17 @@ extension SegmentedLine {
   ///
   /// The segment containing a location can be found by using the ``Segments-swift.struct/index(of:)`` function.
   ///
-  @inlinable
+  
   public var segments: Segments {
     Segments(self)
   }
 
   public struct Segments {
 
-    @usableFromInline
+    
     internal var _line: SegmentedLine
 
-    @inlinable
+    
     internal init(_ _line: SegmentedLine) {
       self._line = _line
     }
@@ -349,87 +349,87 @@ extension SegmentedLine.Segments: RandomAccessCollection {
 
   public struct Index: Comparable {
 
-    @usableFromInline
+    
     internal var _breakpointIndex: SegmentedLine.BreakpointStorage.Index
 
-    @inlinable
+    
     internal init(_ _breakpointsIndex: SegmentedLine.BreakpointStorage.Index) {
       self._breakpointIndex = _breakpointsIndex
     }
 
-    @inlinable
+    
     public static func < (lhs: Self, rhs: Self) -> Bool {
       lhs._breakpointIndex < rhs._breakpointIndex
     }
 
-    @inlinable
+    
     public static func == (lhs: Self, rhs: Self) -> Bool {
       lhs._breakpointIndex == rhs._breakpointIndex
     }
   }
 
-  @inlinable
+  
   public var startIndex: Index {
     Index(_line._breakpoints.startIndex)
   }
 
-  @inlinable
+  
   public var endIndex: Index {
     Index(_line._breakpoints.endIndex)
   }
 
-  @inlinable
+  
   public var count: Int {
     _line._breakpoints.count
   }
 
-  @inlinable
+  
   public var isEmpty: Bool {
     _line._breakpoints.isEmpty
   }
 
-  @inlinable
+  
   public func index(after i: Index) -> Index {
     Index(_line._breakpoints.index(after: i._breakpointIndex))
   }
 
-  @inlinable
+  
   public func index(before i: Index) -> Index {
     Index(_line._breakpoints.index(before: i._breakpointIndex))
   }
 
-  @inlinable
+  
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
     Index(_line._breakpoints.index(i._breakpointIndex, offsetBy: distance))
   }
 
-  @inlinable
+  
   public func index(_ i: Index, offsetBy distance: Int, limitedBy limit: Index) -> Index? {
     _line._breakpoints.index(i._breakpointIndex, offsetBy: distance, limitedBy: limit._breakpointIndex)
       .map { Index($0) }
   }
 
-  @inlinable
+  
   public func formIndex(after i: inout Index) {
     _line._breakpoints.formIndex(after: &i._breakpointIndex)
   }
 
-  @inlinable
+  
   public func formIndex(before i: inout Index) {
     _line._breakpoints.formIndex(before: &i._breakpointIndex)
   }
 
-  @inlinable
+  
   public func formIndex(_ i: inout Index, offsetBy distance: Int) {
     _line._breakpoints.formIndex(&i._breakpointIndex, offsetBy: distance)
   }
 
-  @inlinable
+  
   public func distance(from i: Index, to j: Index) -> Int {
     _line._breakpoints.distance(from: i._breakpointIndex, to: j._breakpointIndex)
   }
 
-  @inlinable
+  
   public subscript(i: Index) -> (range: Range<Bound>, value: Value) {
     let (start, value) = _line._breakpoints[i._breakpointIndex]
     let nextBreakIndex = index(after: i)._breakpointIndex
@@ -466,7 +466,7 @@ extension SegmentedLine.Segments {
   ///
   /// - complexity: O(log *n*)
   ///
-  @inlinable
+  
   public func index(of location: Bound) -> Index {
     _line.boundsCheck(location)
     var idx = _line._breakpoints.locations._codepointdatabase_partitionedIndex { $0 < location }
@@ -485,7 +485,7 @@ extension SegmentedLine.Segments {
 
 extension SegmentedLine: Equatable where Value: Equatable {
 
-  @inlinable
+  
   public static func == (lhs: Self, rhs: Self) -> Bool {
     lhs._upperBound == rhs._upperBound
       && lhs._breakpoints.locations == rhs._breakpoints.locations
@@ -495,7 +495,7 @@ extension SegmentedLine: Equatable where Value: Equatable {
 
 extension SegmentedLine: Hashable where Bound: Hashable, Value: Hashable {
 
-  @inlinable
+  
   public func hash(into hasher: inout Hasher) {
     hasher.combine(_upperBound)
     hasher.combine(_breakpoints.locations)
@@ -505,7 +505,7 @@ extension SegmentedLine: Hashable where Bound: Hashable, Value: Hashable {
 
 extension SegmentedLine: CustomStringConvertible {
 
-  @inlinable
+  
   public var description: String {
     guard segments.count > 1 else {
       let singleSegment = segments.first!
@@ -537,7 +537,7 @@ extension SegmentedLine {
   ///
   /// All locations within these bounds have an assigned value.
   ///
-  @inlinable
+  
   public var bounds: Range<Bound> {
     Range(uncheckedBounds: (_breakpoints.locations[0], _upperBound))
   }
@@ -547,7 +547,7 @@ extension SegmentedLine {
   /// If the location is not within the line's bounds, the program terminates.
   /// This function should only be used for diagnostics, not memory safety.
   ///
-  @inlinable
+  
   internal func boundsCheck(_ location: Bound) {
     precondition(bounds.lowerBound <= location, "\(location) is out of bounds. Valid bounds are \(bounds)")
     precondition(bounds.upperBound > location, "\(location) is out of bounds. Valid bounds are \(bounds)")
@@ -558,7 +558,7 @@ extension SegmentedLine {
   /// If the range is not within the line's bounds, the program terminates.
   /// This function should only be used for diagnostics, not memory safety.
   ///
-  @inlinable
+  
   internal func boundsCheck(_ range: Range<Bound>) {
     precondition(bounds.lowerBound <= range.lowerBound, "\(range) is out of bounds. Valid bounds are \(bounds)")
     precondition(bounds.upperBound >= range.upperBound, "\(range) is out of bounds. Valid bounds are \(bounds)")
@@ -596,7 +596,7 @@ extension SegmentedLine {
   ///
   /// - complexity: O(log *n*), where *n* is the number of segments in this line.
   ///
-  @inlinable
+  
   public subscript(_ location: Bound) -> Value {
     _breakpoints.values[segments.index(of: location)._breakpointIndex]
   }
@@ -617,7 +617,7 @@ extension SegmentedLine {
   ///
   /// - returns: The index of the breakpoint which begins at the given location.
   ///
-  @inlinable
+  
   internal mutating func _ensureSegmentBreak(at location: Bound) -> BreakpointStorage.Index {
 
     guard location > bounds.lowerBound else { return _breakpoints.startIndex }
@@ -641,7 +641,7 @@ extension SegmentedLine {
   ///            of the given range.
   ///            If the given range was empty, the result is `nil`.
   ///
-  @inlinable
+  
   internal mutating func _ensureSegmentBreaks(for boundsToSplit: Range<Bound>) -> Range<BreakpointStorage.Index>? {
 
     guard !boundsToSplit.isEmpty else { return nil }
@@ -696,7 +696,7 @@ extension SegmentedLine {
   ///                      Must be entirely within this space's ``bounds``.
   ///   - newValue:        The value to assign.
   ///
-  @inlinable
+  
   public mutating func set(_ boundsToReplace: Range<Bound>, to newValue: Value) {
 
     boundsCheck(boundsToReplace)
@@ -760,7 +760,7 @@ extension SegmentedLine {
   ///                     Must be within this space's ``bounds``.
   ///   - body:           A closure which modifies values associated with the given locations.
   ///
-  @inlinable
+  
   public mutating func modify(_ boundsToModify: Range<Bound>, _ body: (inout Value) -> Void) {
 
     boundsCheck(boundsToModify)
@@ -835,7 +835,7 @@ extension SegmentedLine {
   /// // ┴
   /// ```
   ///
-  @inlinable
+  
   public func mapValues<T>(_ transform: (Value) throws -> T) rethrows -> SegmentedLine<Bound, T> {
     SegmentedLine<Bound, T>(
       _breakpoints: .init(locations: _breakpoints.locations, values: try _breakpoints.values.map(transform)),
@@ -867,7 +867,7 @@ extension SegmentedLine {
   ///   If it is not desirable to merge the segments, the closure may return `false`.
   ///   This finalizes the current accumulator, and restarts folding with `next` as the new accumulator.
   ///
-  @inlinable
+  
   public mutating func combineSegments(
     while shouldMerge: (_ accumulator: inout Segments.Element, _ next: Segments.Element) -> Bool
   ) {
@@ -957,7 +957,7 @@ extension SegmentedLine where Value: Equatable {
   /// // ┴
   /// ```
   ///
-  @inlinable
+  
   public mutating func combineSegments() {
     combineSegments(while: { $0.value == $1.value })
   }

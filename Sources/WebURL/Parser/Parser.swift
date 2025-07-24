@@ -41,7 +41,7 @@
 //
 //-------------------------------------------------------------------------
 
-@inlinable @inline(__always)
+ @inline(__always)
 func urlFromBytes<Bytes>(_ inputString: Bytes, baseURL: WebURL?) -> WebURL?
 where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
 
@@ -51,7 +51,7 @@ where Bytes: BidirectionalCollection, Bytes.Element == UInt8 {
   } ?? _urlFromBytes_impl(inputString, baseURL: baseURL, callback: &callback)
 }
 
-@inlinable @inline(never)
+ @inline(never)
 func _urlFromBytes_impl<Bytes, Callback>(
   _ inputString: Bytes, baseURL: WebURL?, callback: inout Callback
 ) -> WebURL? where Bytes: BidirectionalCollection, Bytes.Element == UInt8, Callback: URLParserCallback {
@@ -98,16 +98,16 @@ func _urlFromBytes_impl<Bytes, Callback>(
 /// or even the simplified list of path components), also without allocating.
 /// Alternatively, a `URLWriter` might stream the normalized URL to a file or write it to a pre-allocated buffer.
 ///
-@usableFromInline
+
 internal struct ParsedURLString<InputString> where InputString: BidirectionalCollection, InputString.Element == UInt8 {
 
-  @usableFromInline
+  
   internal let inputString: InputString
 
-  @usableFromInline
+  
   internal let baseURL: Optional<WebURL>
 
-  @usableFromInline
+  
   internal private(set) var mapping: ProcessedMapping
 
   /// Parses the given collection of UTF8 bytes as a URL string, relative to the given base URL.
@@ -118,7 +118,7 @@ internal struct ParsedURLString<InputString> where InputString: BidirectionalCol
   ///   - callback:     A callback to receive validation errors.
   ///                   If these are unimportant, pass an instance of `IngoreValidationErrors`.
   ///
-  @inlinable
+  
   internal init?<Callback: URLParserCallback>(
     parsing inputString: InputString, baseURL: WebURL?, callback: inout Callback
   ) {
@@ -132,7 +132,7 @@ internal struct ParsedURLString<InputString> where InputString: BidirectionalCol
 
   /// Writes the URL to the given `URLWriter`.
   ///
-  @inlinable
+  
   internal func write<Writer: URLWriter>(to writer: inout Writer) {
     mapping.write(inputString: inputString, baseURL: baseURL, to: &writer)
   }
@@ -141,7 +141,7 @@ internal struct ParsedURLString<InputString> where InputString: BidirectionalCol
   ///
   /// Construction will only fail if the normalized URL string exceeds the maximum capacity supported by `URLStorage`.
   ///
-  @inlinable
+  
   internal func constructURLObject() -> WebURL? {
     var info = StructureAndMetricsCollector()
     write(to: &info)
@@ -169,16 +169,16 @@ extension ParsedURLString {
   /// Since this is a large value, the most efficient way to obtain a mapping is to instantiate an empty instance
   /// using `init()` and populate its values in-place by calling `parse(inputString:baseURL:callback:)`.
   ///
-  @usableFromInline
+  
   internal struct ProcessedMapping {
 
-    @usableFromInline
+    
     internal fileprivate(set) var info: ScannedRangesAndFlags<InputString>
 
-    @usableFromInline
+    
     internal private(set) var __parsedHost: Optional<ParsedHost>
 
-    @usableFromInline
+    
     internal private(set) var __port: Optional<UInt16>
 
     // --------------------------------------------
@@ -187,7 +187,7 @@ extension ParsedURLString {
     // https://forums.swift.org/t/expensive-calls-to-outlined-init-with-take/52187
     // --------------------------------------------
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal var parsedHost: Optional<ParsedHost> {
       get {
         // This field should be loadable from an offset, but perhaps the compiler will decide to pack it
@@ -201,7 +201,7 @@ extension ParsedURLString {
       }
     }
 
-    @inlinable @inline(__always)
+     @inline(__always)
     internal var port: Optional<UInt16> {
       get {
         // This field should be loadable from an offset, but perhaps the compiler will decide to pack it
@@ -223,7 +223,7 @@ extension ParsedURLString {
     ///
     /// To populate the mapping, call `parse(inputString:baseURL:callback:)`.
     ///
-    @inlinable
+    
     internal init() {
       self.info = ScannedRangesAndFlags()
       self.__parsedHost = nil
@@ -235,7 +235,7 @@ extension ParsedURLString {
     /// This function scans the input string and parses any components which require content validation,
     /// and returns whether or not parsing was succesful.
     ///
-    @inlinable
+    
     internal mutating func parse<Callback: URLParserCallback>(
       inputString: InputString,
       baseURL: WebURL?,
@@ -251,7 +251,7 @@ extension ParsedURLString.ProcessedMapping {
 
   /// Parses scanned components and returns whether or not they are valid.
   ///
-  @inlinable
+  
   internal mutating func parseScannedComponents<Callback>(
     inputString: InputString,
     baseURL: WebURL?,
@@ -296,7 +296,7 @@ extension ParsedURLString.ProcessedMapping {
     return true
   }
 
-  @inlinable
+  
   internal func write<WriterType: URLWriter>(
     inputString: InputString,
     baseURL: WebURL?,
@@ -496,59 +496,59 @@ extension ParsedURLString.ProcessedMapping {
 /// After scanning a URL string, certain components require additional _content validation_
 /// which can be performed by `ProcessedMapping.parseScannedComponents`.
 ///
-@usableFromInline
+
 internal struct ScannedRangesAndFlags<InputString>
 where InputString: BidirectionalCollection, InputString.Element == UInt8 {
 
   /// The position of the scheme, if present, without its trailing delimiter.
-  @usableFromInline
+  
   internal var schemeRange: Optional<Range<InputString.Index>>
 
   /// The position of the authority section, if present, without any leading or trailing delimiters.
-  @usableFromInline
+  
   internal var authorityRange: Optional<Range<InputString.Index>>
 
   /// The position of the username, if present, without any leading or trailing delimiters.
-  @usableFromInline
+  
   internal var usernameRange: Optional<Range<InputString.Index>>
 
   /// The position of the password, if present, without any leading or trailing delimiters.
-  @usableFromInline
+  
   internal var passwordRange: Optional<Range<InputString.Index>>
 
   /// The position of the hostname, if present, without any leading or trailing delimiters.
-  @usableFromInline
+  
   internal var hostnameRange: Optional<Range<InputString.Index>>
 
   /// The position of the port, if present, without any leading or trailing delimiters.
-  @usableFromInline
+  
   internal var portRange: Optional<Range<InputString.Index>>
 
   /// The position of the path, if present, without any leading or trailing delimiters.
   /// Note that the path's initial "/", if present, is considered part of the path and not a delimiter.
-  @usableFromInline
+  
   internal var pathRange: Optional<Range<InputString.Index>>
 
   /// The position of the query, if present, without any leading or trailing delimiters.
-  @usableFromInline
+  
   internal var queryRange: Optional<Range<InputString.Index>>
 
   /// The position of the fragment, if present, without any leading or trailing delimiters.
-  @usableFromInline
+  
   internal var fragmentRange: Optional<Range<InputString.Index>>
 
   // Flags.
 
   /// The kind of scheme contained in `schemeRange`, if it is not `nil`.
-  @usableFromInline
+  
   internal var __schemeKind: Optional<WebURL.SchemeKind>
 
   /// Whether this has an opaque path.
-  @usableFromInline
+  
   internal var hasOpaquePath: Bool
 
   /// A flag which causes absolute paths in file URLs to copy the Windows drive from their base URL.
-  @usableFromInline
+  
   internal var absolutePathsCopyWindowsDriveFromBase: Bool
 
   /// The components to copy from the base URL. If non-empty, there must be a base URL.
@@ -568,7 +568,7 @@ where InputString: BidirectionalCollection, InputString.Element == UInt8 {
   ///   that the path from the input string and path from the base URL should be merged - i.e. that the input string's
   ///   path is relative to the base URL's path.
   ///
-  @usableFromInline
+  
   internal var componentsToCopyFromBase: _CopyableURLComponentSet
 
   // --------------------------------------------
@@ -578,7 +578,7 @@ where InputString: BidirectionalCollection, InputString.Element == UInt8 {
   // --------------------------------------------
 
   /// The kind of scheme contained in `schemeRange`, if it is not `nil`.
-  @inlinable @inline(__always)
+   @inline(__always)
   internal var schemeKind: Optional<WebURL.SchemeKind> {
     get {
       // This field should be loadable from an offset, but perhaps the compiler will decide to pack it
@@ -598,7 +598,7 @@ where InputString: BidirectionalCollection, InputString.Element == UInt8 {
 
   /// Constructs an empty mapping.
   ///
-  @inlinable
+  
   internal init() {
     self.schemeRange = nil
     self.authorityRange = nil
@@ -621,26 +621,26 @@ where InputString: BidirectionalCollection, InputString.Element == UInt8 {
 ///
 /// - seealso: `ScannedRangesAndFlags.componentsToCopyFromBase`
 ///
-@usableFromInline
+
 internal struct _CopyableURLComponentSet: OptionSet {
 
-  @usableFromInline
+  
   internal var rawValue: UInt8
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal init(rawValue: UInt8) {
     self.rawValue = rawValue
   }
 
-  @inlinable @inline(__always) internal static var scheme: Self    { Self(rawValue: 1 << 0) }
-  @inlinable @inline(__always) internal static var authority: Self { Self(rawValue: 1 << 1) }
-  @inlinable @inline(__always) internal static var path: Self      { Self(rawValue: 1 << 2) }
-  @inlinable @inline(__always) internal static var query: Self     { Self(rawValue: 1 << 3) }
+   @inline(__always) internal static var scheme: Self    { Self(rawValue: 1 << 0) }
+   @inline(__always) internal static var authority: Self { Self(rawValue: 1 << 1) }
+   @inline(__always) internal static var path: Self      { Self(rawValue: 1 << 2) }
+   @inline(__always) internal static var query: Self     { Self(rawValue: 1 << 3) }
 }
 
 extension ScannedRangesAndFlags {
 
-  @usableFromInline
+  
   internal typealias InputSlice = InputString.SubSequence
 
   /// Populates this mapping (which must be empty) by scanning a URL string.
@@ -652,7 +652,7 @@ extension ScannedRangesAndFlags {
   ///
   /// - returns: Whether or not scanning was successful.
   ///
-  @inlinable
+  
   internal mutating func scanURLString<Callback: URLParserCallback>(
     _ string: InputString, baseURL: WebURL?, callback: inout Callback
   ) -> Bool {
@@ -692,7 +692,7 @@ extension ScannedRangesAndFlags {
   ///
   /// `stringSlice` should begin immediately after the scheme delimiter.
   ///
-  @inlinable
+  
   internal mutating func scanFromSchemeEnd<Callback: URLParserCallback>(
     _ stringSlice: InputSlice, scheme: WebURL.SchemeKind, baseURLScheme: WebURL.SchemeKind?, callback: inout Callback
   ) -> Bool {
@@ -748,7 +748,7 @@ extension ScannedRangesAndFlags {
   ///
   /// `stringSlice` should begin at the first character of the authority, without any leading slashes.
   ///
-  @inlinable
+  
   internal mutating func scanFromAuthorityStart<Callback: URLParserCallback>(
     _ stringSlice: InputSlice, scheme: WebURL.SchemeKind, callback: inout Callback
   ) -> Bool {
@@ -808,7 +808,7 @@ extension ScannedRangesAndFlags {
   ///
   /// This function does not continue scanning any components after the user-info section.
   ///
-  @inlinable @inline(never)
+   @inline(never)
   internal mutating func scanCredentials<Callback: URLParserCallback>(
     _ stringSlice: InputSlice, callback: inout Callback
   ) {
@@ -842,7 +842,7 @@ extension ScannedRangesAndFlags {
   /// `stringSlice` should begin at the first character of the hostname, without any leading delimiters.
   /// `authorityEnd` should be the index which marks the end of the authority section.
   ///
-  @inlinable
+  
   internal mutating func scanFromHostname<Callback: URLParserCallback>(
     _ stringSlice: InputSlice, authorityEnd: InputString.Index, callback: inout Callback
   ) -> Bool {
@@ -903,7 +903,7 @@ extension ScannedRangesAndFlags {
   ///
   /// This function does not continue scanning any components after the port.
   ///
-  @inlinable
+  
   internal mutating func scanPort<Callback: URLParserCallback>(_ stringSlice: InputSlice, callback: inout Callback) {
 
     // 1. Validate the mapping.
@@ -927,7 +927,7 @@ extension ScannedRangesAndFlags {
   ///
   /// `stringSlice` should begin at that delimiter and continue to the end of the string.
   ///
-  @inlinable
+  
   internal mutating func scanFromAuthorityEnd(_ stringSlice: InputSlice) -> Bool {
 
     // 1. Validate the mapping.
@@ -971,7 +971,7 @@ extension ScannedRangesAndFlags {
   /// `stringSlice` should begin at the path's leading slash delimiter, if it has one, or the first character of
   /// the path if it does not. This function is for list-style paths only (not opaque paths).
   ///
-  @inlinable
+  
   internal mutating func scanFromListStylePath(_ stringSlice: InputSlice) -> Bool {
 
     // 1. Validate the mapping.
@@ -1009,7 +1009,7 @@ extension ScannedRangesAndFlags {
   /// URLs with opaque paths do not have an authority section, and their paths do not have leading slash delimiters.
   /// Therefore, `stringSlice` should begin immediately after the scheme delimiter.
   ///
-  @inlinable
+  
   internal mutating func scanFromOpaquePath(_ stringSlice: InputSlice) -> Bool {
 
     // Note: This is identical to "scanFromListStylePath", other than setting the "hasOpaquePath" flag.
@@ -1055,7 +1055,7 @@ extension ScannedRangesAndFlags {
   ///
   /// `stringSlice` should begin at the first character of the query, not including any leading delimiters.
   ///
-  @inlinable
+  
   internal mutating func scanFromQuery(_ stringSlice: InputSlice) -> Bool {
 
     // 1. Validate the mapping.
@@ -1079,7 +1079,7 @@ extension ScannedRangesAndFlags {
   ///
   /// `stringSlice` should begin at the first character of the fragment, not including any leading delimiters.
   ///
-  @inlinable
+  
   internal mutating func scanFromFragment(_ stringSlice: InputSlice) -> Bool {
 
     // 1. Validate the mapping.
@@ -1104,7 +1104,7 @@ extension ScannedRangesAndFlags {
   /// `stringSlice` should start immediately after the scheme delimiter (if present).
   /// This function handles both absolute and relative file URL strings.
   ///
-  @inlinable
+  
   internal mutating func scanFileURLFromSchemeEnd<Callback: URLParserCallback>(
     _ stringSlice: InputSlice, baseURLScheme: WebURL.SchemeKind?, callback: inout Callback
   ) -> Bool {
@@ -1217,7 +1217,7 @@ extension ScannedRangesAndFlags {
   ///          +- startIfPath  ("/C:/...")
   ///   ```
   ///
-  @inlinable
+  
   internal mutating func scanFromFileHost<Callback: URLParserCallback>(
     _ stringSlice: InputSlice, startIfHost: InputString.Index, startIfPath: InputString.Index, callback: inout Callback
   ) -> Bool {
@@ -1272,7 +1272,7 @@ extension ScannedRangesAndFlags {
   /// `stringSlice` should start immediately after the scheme delimiter (if present).
   /// File URLs should use `scanFileURLFromSchemeEnd` instead.
   ///
-  @inlinable
+  
   internal mutating func scanRelativeURLString<Callback: URLParserCallback>(
     _ stringSlice: InputSlice, baseScheme: WebURL.SchemeKind, callback: inout Callback
   ) -> Bool {
@@ -1359,7 +1359,7 @@ extension ScannedRangesAndFlags {
   /// Performs some basic invariant checks on the scanned URL data. For debug builds.
   ///
   #if DEBUG
-    @usableFromInline
+    
     internal func checkInvariants(_ inputString: InputString, baseURL: WebURL?) {
 
       // - Structural invariants.
@@ -1426,7 +1426,7 @@ extension ScannedRangesAndFlags {
       }
     }
   #else
-    @inlinable @inline(__always)
+     @inline(__always)
     internal func checkInvariants(_ inputString: InputString, baseURL: WebURL?) {}
   #endif
 }
@@ -1513,7 +1513,7 @@ extension ParsedURLString.ProcessedMapping {
 ///
 /// If the string does not contain a valid scheme, this function returns `nil`.
 ///
-@inlinable
+
 internal func parseScheme<UTF8Bytes>(
   _ string: UTF8Bytes
 ) -> (terminator: UTF8Bytes.Index, kind: WebURL.SchemeKind)? where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8 {
@@ -1591,7 +1591,7 @@ extension URLStorage {
   /// > by passing the code-units as a borrow (something which a return value cannot do),
   /// > not because values should not escape.
   ///
-  @inlinable
+  
   internal func withUTF8OfAllAuthorityComponents(
     _ body: (
       _ authorityString: ManagedArrayBuffer<Header, UInt8>.SubSequence?,

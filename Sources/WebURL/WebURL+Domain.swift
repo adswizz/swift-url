@@ -12,8 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import IDNA
-
 extension WebURL {
 
   /// A domain is a non-empty ASCII string which identifies a realm within a network.
@@ -77,13 +75,13 @@ extension WebURL {
   ///
   public struct Domain {
 
-    @usableFromInline
+    
     internal var _serialization: String
 
-    @usableFromInline
+    
     internal var _hasPunycodeLabels: Bool
 
-    @inlinable
+    
     internal init(serialization: String, hasPunycodeLabels: Bool) {
       self._serialization = serialization
       self._hasPunycodeLabels = hasPunycodeLabels
@@ -99,17 +97,17 @@ extension WebURL {
 
 extension WebURL.Domain: Equatable, Hashable, LosslessStringConvertible {
 
-  @inlinable
+  
   public static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.serialized == rhs.serialized
   }
 
-  @inlinable
+  
   public func hash(into hasher: inout Hasher) {
     hasher.combine(serialized)
   }
 
-  @inlinable
+  
   public var description: String {
     serialized
   }
@@ -117,13 +115,13 @@ extension WebURL.Domain: Equatable, Hashable, LosslessStringConvertible {
 
 extension WebURL.Domain: Codable {
 
-  @inlinable
+  
   public func encode(to encoder: Encoder) throws {
     var container = encoder.singleValueContainer()
     try container.encode(serialized)
   }
 
-  @inlinable
+  
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let string = try container.decode(String.self)
@@ -173,7 +171,7 @@ extension WebURL.Domain {
   /// - parameters:
   ///   - string: The string to parse.
   ///
-  @inlinable
+  
   public init?<StringType>(_ string: StringType) where StringType: StringProtocol {
     guard let value = string._withContiguousUTF8({ WebURL.Domain(utf8: $0) }) else {
       return nil
@@ -209,7 +207,7 @@ extension WebURL.Domain {
   /// - parameters:
   ///   - utf8: The string to parse, as a collection of UTF-8 code-units.
   ///
-  @inlinable
+  
   public init?<UTF8Bytes>(utf8: UTF8Bytes) where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
     let parsed =
       utf8.withContiguousStorageIfAvailable {
@@ -245,7 +243,7 @@ extension WebURL.Domain {
   /// WebURL.Domain("api.أهلا.com").map { String($0) }  // ✅ "api.xn--igbi0gl.com" -- same as above
   /// ```
   ///
-  @inlinable
+  
   public var serialized: String {
     _serialization
   }
@@ -270,7 +268,7 @@ extension WebURL.Domain {
   ///                                      //                 ^^^^^^^^^^^
   /// ```
   ///
-  @inlinable
+  
   public var isIDN: Bool {
     _hasPunycodeLabels
   }
@@ -526,12 +524,12 @@ public protocol DomainRenderer {
 
 extension DomainRenderer {
 
-  @inlinable
+  
   public func processDomain(_ domain: WebURL.Domain) {
     // No-op.
   }
 
-  @inlinable
+  
   public var readyToReturn: Bool {
     false  // Process all labels; do not exit early.
   }
@@ -578,7 +576,7 @@ extension WebURL.Domain {
   ///
   /// - ``WebURL/WebURL/Domain/render(_:)-6xt1s``
   ///
-  @inlinable
+  
   public func render<Renderer: WebURL.Domain.Renderer>(_ renderer: Renderer) -> Renderer.Output {
 
     var renderer = renderer
@@ -659,7 +657,7 @@ extension WebURL.Domain {
   /// > This is a fallback API for pre-5.5 Swift compilers.
   /// > Please refer to ``WebURL/WebURL/Domain/render(_:)-lssu``.
   ///
-  @inlinable @inline(__always) @_disfavoredOverload
+   @inline(__always) @_disfavoredOverload
   public func render<Renderer: WebURL.Domain.Renderer>(_ renderer: Renderer._Member) -> Renderer.Output {
     render(renderer.base)
   }
@@ -674,19 +672,19 @@ public struct DomainRendererLabel {
 
   // The serialization of the entire domain.
   //
-  @usableFromInline
+  
   internal var _domain: String
 
   // Leading '.' which delimited this label, if it has one
   // (if not, this is the first label, and this value will equal '_nameStart')
   //
-  @usableFromInline
+  
   internal var _leadingDelimiter: String.Index
 
-  @usableFromInline
+  
   internal var _nameStart: String.Index
 
-  @usableFromInline
+  
   internal var _nameEnd: String.Index
 
   // A buffer used for the label's `unicodeScalars` property.
@@ -694,10 +692,10 @@ public struct DomainRendererLabel {
   // This starts as the empty Array singleton; storage is reserved lazily so ASCII domains can avoid allocating.
   // The render function takes ownership of this buffer, so later labels can reuse its capacity.
   //
-  @usableFromInline
+  
   internal var _scalarBuffer: [Unicode.Scalar]
 
-  @usableFromInline
+  
   internal var _scalarBufferState: _BufferState
 
   // A buffer used for the label's `unicode` property.
@@ -705,13 +703,13 @@ public struct DomainRendererLabel {
   // This starts as the singleton empty String; storage is reserved lazily so it does not allocate unless accessed.
   // The render function takes ownership of this buffer, so later labels can reuse its capacity.
   //
-  @usableFromInline
+  
   internal var _utf8Buffer: String
 
-  @usableFromInline
+  
   internal var _utf8BufferState: _BufferState
 
-  @usableFromInline
+  
   internal enum _BufferState {
     // The empty singleton.
     case unreserved
@@ -727,7 +725,7 @@ public struct DomainRendererLabel {
   ///
   public var isIDN: Bool
 
-  @inlinable
+  
   internal init(
     _domain: String,
     isIDNLabel: Bool,
@@ -765,7 +763,7 @@ public struct DomainRendererLabel {
   /// > For best performance, avoid storing this value beyond the `processLabel` callback,
   /// > and make a copy if you will need it later.
   ///
-  @inlinable
+  
   public var ascii: Substring {
     _domain[_nameStart..<_nameEnd]
   }
@@ -791,7 +789,7 @@ public struct DomainRendererLabel {
   /// > For best performance, avoid storing this value beyond the `processLabel` callback,
   /// > and make a copy if you will need it later.
   ///
-  @inlinable
+  
   public var asciiWithLeadingDelimiter: Substring {
     _domain[_leadingDelimiter..<_nameEnd]
   }
@@ -824,7 +822,7 @@ public struct DomainRendererLabel {
   /// > For best performance, avoid storing this value beyond the `processLabel` callback,
   /// > and make a copy if you will need it later.
   ///
-  @inlinable
+  
   public var unicodeScalars: [Unicode.Scalar] {
     mutating get {
       switch _scalarBufferState {
@@ -881,7 +879,7 @@ public struct DomainRendererLabel {
   /// > For best performance, avoid storing this value beyond the `processLabel` callback,
   /// > and make a copy if you will need it later.
   ///
-  @inlinable
+  
   public var unicode: Substring {
     mutating get {
       guard isIDN else {
@@ -946,7 +944,7 @@ public struct DomainRendererLabel {
     ///
     /// - ``WebURL/UncheckedUnicodeDomainRenderer``
     ///
-    @inlinable
+    
     public static var uncheckedUnicodeString: Self { .init() }
   }
 
@@ -964,7 +962,7 @@ extension _StaticMember where Base: WebURL.Domain.Renderer {
   /// > This is a fallback API for pre-5.5 Swift compilers.
   /// > Please refer to ``WebURL/DomainRenderer/uncheckedUnicodeString``.
   ///
-  @inlinable
+  
   public static var uncheckedUnicodeString: _StaticMember<UncheckedUnicodeDomainRenderer> { .init(.init()) }
 }
 
@@ -999,12 +997,12 @@ extension _StaticMember where Base: WebURL.Domain.Renderer {
 ///
 public struct UncheckedUnicodeDomainRenderer: WebURL.Domain.Renderer {
 
-  @usableFromInline
+  
   internal var _result: String
-  @usableFromInline
+  
   internal var _readyToReturn: Bool
 
-  @usableFromInline
+  
   internal init() {
     _result = ""
     _readyToReturn = false
@@ -1012,13 +1010,13 @@ public struct UncheckedUnicodeDomainRenderer: WebURL.Domain.Renderer {
 
   public typealias Output = String
 
-  @inlinable
+  
   public var result: String { _result }
 
-  @inlinable
+  
   public var readyToReturn: Bool { _readyToReturn }
 
-  @inlinable
+  
   public mutating func processDomain(_ domain: WebURL.Domain) {
     if !domain.isIDN {
       _result = domain.serialized
@@ -1026,7 +1024,7 @@ public struct UncheckedUnicodeDomainRenderer: WebURL.Domain.Renderer {
     }
   }
 
-  @inlinable
+  
   public mutating func processLabel(_ label: inout Label, isEnd: Bool) {
     if !label.isIDN {
       _result.insert(contentsOf: label.asciiWithLeadingDelimiter, at: _result.startIndex)

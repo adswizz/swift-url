@@ -30,7 +30,7 @@
 /// An object which contains a unique, mutable buffer.
 /// This protocol is a required level of indirection so that `replaceElements` can allocate, fill, and return objects which provide their buffers indirectly.
 ///
-@usableFromInline
+
 internal protocol BufferContainer {
   associatedtype Element
   mutating func withUnsafeMutablePointerToElements<R>(_ body: (UnsafeMutablePointer<Element>) throws -> R) rethrows -> R
@@ -85,7 +85,7 @@ internal protocol BufferContainer {
 ///   - newStorage:           The new storage object, if one had to be allocated.
 ///   - newStorageCount: The number of contiguous elements which are initialized in `newStorage`.
 ///
-@inlinable
+
 internal func replaceElements<C, T: BufferContainer>(
   in buffer: UnsafeMutableBufferPointer<C.Element>,
   initializedCount: Int,
@@ -106,7 +106,7 @@ where C: Collection, T.Element == C.Element {
   )
 }
 
-@inlinable
+
 internal func replaceElements<T: BufferContainer>(
   in buffer: UnsafeMutableBufferPointer<T.Element>,
   initializedCount: Int,
@@ -166,7 +166,7 @@ internal func replaceElements<T: BufferContainer>(
 ///
 /// - returns: The buffer's new `count`.
 ///
-@inlinable
+
 internal func replaceSubrange_inplace<Element>(
   buffer: UnsafeMutableBufferPointer<Element>,
   initializedCount: Int,
@@ -224,7 +224,7 @@ extension UnsafeMutableBufferPointer {
   ///
   /// - returns: The total number of elements that were initialized.
   ///
-  @inlinable
+  
   internal func moveInitialize(
     from oldContents: UnsafeMutableBufferPointer<Element>,
     replacingSubrange subrange: Range<Int>,
@@ -265,7 +265,7 @@ extension UnsafeMutableBufferPointer {
   ///
   /// - returns: The total number of elements that were initialized.
   ///
-  @inlinable
+  
   internal func initialize(
     from oldContents: UnsafeBufferPointer<Element>,
     replacingSubrange subrange: Range<Int>,

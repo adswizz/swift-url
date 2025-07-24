@@ -12,13 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import IDNA
-
 /// A description of a host that has been parsed from a string.
 ///
 /// - seealso: `ParsedURLString`
 ///
-@usableFromInline
+
 internal enum ParsedHost {
   case toASCIINormalizedDomain(_ToASCIINormalizedDomainInfo)
   case simpleDomain(_ScannedDomainInfo)
@@ -39,7 +37,7 @@ extension ParsedHost {
   /// Parses the given hostname to determine what kind of host it is, and whether or not it is valid.
   /// The created `ParsedHost` object may then be used to write a normalized/encoded version of the hostname.
   ///
-  @inlinable
+  
   internal init?<UTF8Bytes, Callback>(
     _ hostname: UTF8Bytes, schemeKind: WebURL.SchemeKind, callback: inout Callback
   ) where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, Callback: URLParserCallback {
@@ -94,7 +92,7 @@ extension ParsedHost {
 
   /// Parses the given opaque hostname, returning an `_OpaqueHostnameInfo` if the hostname is valid.
   ///
-  @inlinable
+  
   internal static func _parseOpaqueHostname<UTF8Bytes, Callback>(
     _ hostname: UTF8Bytes, callback: inout Callback
   ) -> _OpaqueHostnameInfo? where UTF8Bytes: Collection, UTF8Bytes.Element == UInt8, Callback: URLParserCallback {
@@ -125,7 +123,7 @@ extension ParsedHost {
   /// Parses the given special hostname, interpreting it as either some kind of domain or IPv4 address.
   /// If necessary, it will also normalize the hostname using IDNA compatibility processing.
   ///
-  @inlinable
+  
   internal static func _parseSpecialHostname<UTF8Bytes, Callback>(
     _ hostname: UTF8Bytes, _ scheme: WebURL.SchemeKind, isPercentDecoded: Bool, callback: inout Callback
   ) -> ParsedHost? where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, Callback: URLParserCallback {
@@ -181,7 +179,7 @@ extension ParsedHost {
   /// Scans the given special hostname, checking that it only contains allowed, ASCII characters,
   /// and returning information which is useful to parse and write a normalized version of the hostname.
   ///
-  @inlinable
+  
   internal static func _scanSpecialHostname<UTF8Bytes>(
     _ hostname: UTF8Bytes, isPercentDecoded: Bool, isLowercased: Bool
   ) -> _ScanSpecialHostnameResult where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8 {
@@ -236,7 +234,7 @@ extension ParsedHost {
   /// The initial character is assumed to be an ASCII digit, and the remaining text is assumed to be ASCII.
   /// If the domain ends with a trailing period, it may be included in `remainder`.
   ///
-  @inlinable
+  
   internal static func _asciiDomainLabelIsANumber<UTF8Bytes>(
     firstChar: UInt8, remainder: UTF8Bytes
   ) -> Bool where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, UTF8Bytes.SubSequence == UTF8Bytes {
@@ -263,7 +261,7 @@ extension ParsedHost {
   }
 }
 
-@usableFromInline
+
 internal enum _ScanSpecialHostnameResult {
 
   /// The hostname is a syntactically-allowed special URL host - meaning it is not empty,
@@ -296,38 +294,38 @@ internal enum _ScanSpecialHostnameResult {
   case forbiddenDomainCodePoint
 }
 
-@usableFromInline
+
 internal struct _ToASCIINormalizedDomainInfo {
 
-  @usableFromInline
+  
   internal var codeUnits: [UInt8]
 
-  @usableFromInline
+  
   internal var hasPunycodeLabels: Bool
 
-  @inlinable
+  
   internal init(codeUnits: [UInt8], hasPunycodeLabels: Bool) {
     self.codeUnits = codeUnits
     self.hasPunycodeLabels = hasPunycodeLabels
   }
 }
 
-@usableFromInline
+
 internal struct _ScannedDomainInfo {
 
-  @usableFromInline
+  
   internal var decodedCount: Int
 
-  @usableFromInline
+  
   internal var needsPercentDecoding: Bool
 
-  @usableFromInline
+  
   internal var needsLowercasing: Bool
 
-  @usableFromInline
+  
   internal var hasPunycodeLabels: Bool
 
-  @inlinable
+  
   internal init(decodedCount: Int, needsPercentDecoding: Bool, needsLowercasing: Bool, hasPunycodeLabels: Bool) {
     self.decodedCount = decodedCount
     self.needsPercentDecoding = needsPercentDecoding
@@ -336,16 +334,16 @@ internal struct _ScannedDomainInfo {
   }
 }
 
-@usableFromInline
+
 internal struct _OpaqueHostnameInfo {
 
-  @usableFromInline
+  
   internal var needsPercentEncoding: Bool
 
-  @usableFromInline
+  
   internal var encodedCount: Int
 
-  @inlinable
+  
   internal init(needsPercentEncoding: Bool, encodedCount: Int) {
     self.needsPercentEncoding = needsPercentEncoding
     self.encodedCount = encodedCount
@@ -363,7 +361,7 @@ extension ParsedHost {
   /// Writes a normalized hostname using the given `Writer` instance.
   /// `bytes` must be the same collection this `ParsedHost` was created for.
   ///
-  @inlinable
+  
   internal func write<UTF8Bytes, Writer>(
     bytes: UTF8Bytes, using writer: inout Writer
   ) where UTF8Bytes: BidirectionalCollection, UTF8Bytes.Element == UInt8, Writer: HostnameWriter {

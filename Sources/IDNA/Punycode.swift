@@ -32,18 +32,18 @@ extension Punycode {
 
   // Parameters defining the "Punycode" variant of the Bootstring format.
 
-  @inlinable internal static var Base: UInt32 { 36 }
-  @inlinable internal static var TMin: UInt32 { 1 }
-  @inlinable internal static var TMax: UInt32 { 26 }
-  @inlinable internal static var Damp: UInt32 { 700 }
-  @inlinable internal static var Skew: UInt32 { 38 }
-  @inlinable internal static var InitialDecoderState: (codePoint: UInt32, bias: UInt32) { (codePoint: 0x80, bias: 72) }
+   internal static var Base: UInt32 { 36 }
+   internal static var TMin: UInt32 { 1 }
+   internal static var TMax: UInt32 { 26 }
+   internal static var Damp: UInt32 { 700 }
+   internal static var Skew: UInt32 { 38 }
+   internal static var InitialDecoderState: (codePoint: UInt32, bias: UInt32) { (codePoint: 0x80, bias: 72) }
 
   /// Whether this scalar is a 'basic' code-point.
   ///
   /// Basic codepoints are ASCII and may be written directly in a Punycode-encoded label.
   ///
-  @inlinable
+  
   internal static func isBasic(_ codepoint: Unicode.Scalar) -> Bool {
     codepoint.value < 0x80
   }
@@ -56,7 +56,7 @@ extension Punycode {
   /// The given number is assumed to already be within the range `0..<36`. If it is not within that range,
   /// the return value is not specified.
   ///
-  @inlinable
+  
   internal static func encode_digit(_ number: UInt32) -> UInt8 {
     let table: StaticString = "abcdefghijklmnopqrstuvwxyz0123456789"
     return table.withUTF8Buffer { $0[Int(min(number, 35))] }
@@ -68,7 +68,7 @@ extension Punycode {
   /// This function also decodes uppercase ASCII alphas, even though that is not strictly required by IDNA
   /// (domain labels are case-folded before they are decoded anyway).
   ///
-  @inlinable
+  
   internal static func decode_digit(_ character: Unicode.Scalar) -> UInt32? {
     switch character {
     case "a"..."z":
@@ -83,7 +83,7 @@ extension Punycode {
   }
 
   // https://datatracker.ietf.org/doc/html/rfc3492#section-6.1
-  @inlinable
+  
   internal static func calculateAdjustedBias(
     delta: UInt32, countProcessedScalars: UInt32, isFirstAdjustment: Bool
   ) -> UInt32 {
@@ -145,7 +145,7 @@ extension Punycode {
   /// - returns: Whether or not the string was successfully encoded.
   ///            If `false`, any data written by `writeASCII` should be discarded.
   ///
-  @inlinable
+  
   public static func encode<Source>(
     _ source: Source, into writeASCII: (UInt8) -> Void
   ) -> Bool where Source: Collection, Source.Element == Unicode.Scalar {
@@ -308,7 +308,7 @@ extension Punycode {
   /// Whether or not the given buffer begins with the Punycode ACE prefix (`"xn--"`).
   /// This function checks for the prefix case-sensitively.
   ///
-  @inlinable
+  
   internal static func hasACEPrefix<Buffer>(
     _ buffer: Buffer
   ) -> Bool where Buffer: Collection, Buffer.Element == Unicode.Scalar {
@@ -356,7 +356,7 @@ extension Punycode {
   /// > to properly handle Internationalized Domain Names (IDNs). If you wish to decode an encoded IDN
   /// > to its Unicode/display form, use the ``IDNA/IDNA/toUnicode(utf8:beStrict:writer:)`` function instead.
   ///
-  @inlinable
+  
   public static func decodeInPlace<Buffer>(
     _ buffer: inout Buffer
   ) -> DecodeInPlaceResult where Buffer: RandomAccessCollection & MutableCollection, Buffer.Element == Unicode.Scalar {

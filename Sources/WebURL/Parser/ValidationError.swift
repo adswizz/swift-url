@@ -29,14 +29,14 @@
 /// Most validation errors are non-fatal and parsing can continue regardless. If parsing fails, the last
 /// validation error typically describes the issue which caused it to fail.
 ///
-@usableFromInline
+
 internal protocol URLParserCallback {
   mutating func validationError(_ error: ValidationError)
 }
 
 /// A `URLParserCallback` which ignores all validation errors.
 ///
-@usableFromInline
+
 internal struct IgnoreValidationErrors: URLParserCallback {
 
   #if DEBUG
@@ -45,10 +45,10 @@ internal struct IgnoreValidationErrors: URLParserCallback {
     let _tsanBugWorkaround = true
   #endif
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal init() {}
 
-  @inlinable @inline(__always)
+   @inline(__always)
   internal mutating func validationError(_ error: ValidationError) {}
 }
 
@@ -63,13 +63,13 @@ internal struct IgnoreValidationErrors: URLParserCallback {
 /// Even valid URLs which can be successfully parsed may emit validation errors - for instance, the mere _presence_ of credentials (username or password)
 /// is considered grounds to report a `ValidationError`, even though such URLs can be parsed.
 ///
-@usableFromInline
+
 internal struct ValidationError: Equatable {
 
-  @usableFromInline
+  
   internal var _code: UInt8
 
-  @inlinable
+  
   internal init(_code: UInt8) {
     self._code = _code
   }
@@ -79,41 +79,41 @@ internal struct ValidationError: Equatable {
 extension ValidationError {
 
   // Named errors and their descriptions/examples from: https://github.com/whatwg/url/pull/502
-  @inlinable internal static var unexpectedC0ControlOrSpace:         Self { Self(_code: 0) }
-  @inlinable internal static var unexpectedASCIITabOrNewline:        Self { Self(_code: 1) }
-  @inlinable internal static var invalidSchemeStart:                 Self { Self(_code: 2) }
-  @inlinable internal static var fileSchemeMissingFollowingSolidus:  Self { Self(_code: 3) }
-  @inlinable internal static var invalidScheme:                      Self { Self(_code: 4) }
-  @inlinable internal static var missingSchemeNonRelativeURL:        Self { Self(_code: 5) }
-  @inlinable internal static var relativeURLMissingBeginningSolidus: Self { Self(_code: 6) }
-  @inlinable internal static var unexpectedReverseSolidus:           Self { Self(_code: 7) }
-  @inlinable internal static var missingSolidusBeforeAuthority:      Self { Self(_code: 8) }
-  @inlinable internal static var unexpectedCommercialAt:             Self { Self(_code: 9) }
-  @inlinable internal static var unexpectedCredentialsWithoutHost:   Self { Self(_code: 10) }
-  @inlinable internal static var unexpectedPortWithoutHost:          Self { Self(_code: 11) }
-  @inlinable internal static var emptyHostSpecialScheme:             Self { Self(_code: 12) }
-  @inlinable internal static var hostInvalid:                        Self { Self(_code: 13) }
-  @inlinable internal static var portOutOfRange:                     Self { Self(_code: 14) }
-  @inlinable internal static var portInvalid:                        Self { Self(_code: 15) }
-  @inlinable internal static var unexpectedWindowsDriveLetter:       Self { Self(_code: 16) }
-  @inlinable internal static var unexpectedWindowsDriveLetterHost:   Self { Self(_code: 17) }
-  @inlinable internal static var invalidURLCodePoint:                Self { Self(_code: 18) }
-  @inlinable internal static var unescapedPercentSign:               Self { Self(_code: 19) }
-  @inlinable internal static var unclosedIPv6Address:                Self { Self(_code: 20) }
-  @inlinable internal static var domainToASCIIFailure:               Self { Self(_code: 21) }
-  @inlinable internal static var domainToASCIIEmptyDomainFailure:    Self { Self(_code: 22) }
-  @inlinable internal static var hostOrDomainForbiddenCodePoint:     Self { Self(_code: 23) }
-  @inlinable internal static var invalidIPv6Address:                 Self { Self(_code: 24) }
-  @inlinable internal static var invalidIPv4Address:                 Self { Self(_code: 25) }
+   internal static var unexpectedC0ControlOrSpace:         Self { Self(_code: 0) }
+   internal static var unexpectedASCIITabOrNewline:        Self { Self(_code: 1) }
+   internal static var invalidSchemeStart:                 Self { Self(_code: 2) }
+   internal static var fileSchemeMissingFollowingSolidus:  Self { Self(_code: 3) }
+   internal static var invalidScheme:                      Self { Self(_code: 4) }
+   internal static var missingSchemeNonRelativeURL:        Self { Self(_code: 5) }
+   internal static var relativeURLMissingBeginningSolidus: Self { Self(_code: 6) }
+   internal static var unexpectedReverseSolidus:           Self { Self(_code: 7) }
+   internal static var missingSolidusBeforeAuthority:      Self { Self(_code: 8) }
+   internal static var unexpectedCommercialAt:             Self { Self(_code: 9) }
+   internal static var unexpectedCredentialsWithoutHost:   Self { Self(_code: 10) }
+   internal static var unexpectedPortWithoutHost:          Self { Self(_code: 11) }
+   internal static var emptyHostSpecialScheme:             Self { Self(_code: 12) }
+   internal static var hostInvalid:                        Self { Self(_code: 13) }
+   internal static var portOutOfRange:                     Self { Self(_code: 14) }
+   internal static var portInvalid:                        Self { Self(_code: 15) }
+   internal static var unexpectedWindowsDriveLetter:       Self { Self(_code: 16) }
+   internal static var unexpectedWindowsDriveLetterHost:   Self { Self(_code: 17) }
+   internal static var invalidURLCodePoint:                Self { Self(_code: 18) }
+   internal static var unescapedPercentSign:               Self { Self(_code: 19) }
+   internal static var unclosedIPv6Address:                Self { Self(_code: 20) }
+   internal static var domainToASCIIFailure:               Self { Self(_code: 21) }
+   internal static var domainToASCIIEmptyDomainFailure:    Self { Self(_code: 22) }
+   internal static var hostOrDomainForbiddenCodePoint:     Self { Self(_code: 23) }
+   internal static var invalidIPv6Address:                 Self { Self(_code: 24) }
+   internal static var invalidIPv4Address:                 Self { Self(_code: 25) }
   // This one is not in the standard.
-  @inlinable internal static var _invalidUTF8:                       Self { Self(_code: 99) }
+   internal static var _invalidUTF8:                       Self { Self(_code: 99) }
 }
 
 // swift-format-ignore
 #if DEBUG
 extension ValidationError: CustomStringConvertible {
 
-	@usableFromInline
+	
   internal var description: String {
     switch self {
     case .unexpectedC0ControlOrSpace:
